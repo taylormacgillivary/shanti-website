@@ -273,7 +273,7 @@ export function Navigation() {
                     : undefined
                 }}
               >
-                Trainings and Courses
+                Training
               </NavigationMenuTrigger>
               <NavigationMenuContent>
                 <div className="p-4 pb-2">
@@ -463,7 +463,7 @@ export function Navigation() {
                 <Accordion type="multiple" className="w-full">
                     <AccordionItem value="trainings-and-courses">
                         <AccordionTrigger className="text-lg font-medium">
-                            Trainings and Courses
+                            Training
                         </AccordionTrigger>
                         <AccordionContent>
                             <div className="pl-4 flex flex-col gap-3">

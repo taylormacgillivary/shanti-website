@@ -30,8 +30,12 @@ export const siteConfig = {
             ],
         },
         {
-            title: "Workshops & Events",
+            title: "Workshops",
             href: "/workshops",
+        },
+        {
+            title: "Retreats",
+            href: "/retreats/patagonia",
         },
     ] satisfies NavItem[],
     studiosNav: [
@@ -41,7 +45,7 @@ export const siteConfig = {
             description: "Meet our experienced yoga instructors.",
         },
         {
-            title: "Retreats",
+            title: "All Retreats",
             href: "/retreats",
             description: "Join us on an adventure to beautiful destinations around the world.",
             featured: true,
@@ -158,4 +162,4 @@ export const siteConfig = {
             description: "Growing your yoga teaching career.",
         },
     ] as NavItem[],
-}; 
+};

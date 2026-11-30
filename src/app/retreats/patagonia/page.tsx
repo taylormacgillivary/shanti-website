@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import patagoniaImage from "../../../../public/images-in-use/Retreats/patagonia-retreat-2027.jpg";
@@ -93,16 +93,22 @@ export default function PatagoniaRetreatPage() {
                 glacial lakes, and the untamed beauty of Northern Patagonia.
               </p>
               <div className="flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" className="gradient-sage text-neutral-950">
+                  <a href="/Patagonia-Retreat-Brochure.pdf">
+                    <FileText aria-hidden="true" />
+                    View the Retreat Brochure<span className="sr-only"> (PDF)</span>
+                  </a>
+                </Button>
                 {showPayments && (
-                  <Button asChild size="lg" className="gradient-sage text-white">
+                  <Button asChild size="lg" variant="outline">
                     <a href="#retreat-payments">View payment options</a>
                   </Button>
                 )}
                 <Button
                   asChild
                   size="lg"
-                  variant={showPayments ? "outline" : "default"}
-                  className={showPayments ? undefined : "gradient-sage text-white h-auto min-h-10 whitespace-normal py-3 text-center"}
+                  variant="outline"
+                  className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-center"
                 >
                   <a href={inquiryHref}>
                     <Mail aria-hidden="true" />
@@ -167,13 +173,9 @@ export default function PatagoniaRetreatPage() {
             <div className="rounded-xl border border-sage-green/20 bg-sage-green/5 p-6 md:p-8">
               <h3 className="text-2xl font-bold mb-4">{showPayments ? "Questions about the retreat?" : "Interested in Joining Us?"}</h3>
               {!showPayments && (
-                <>
-                  <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                    Full details and itinerary will be released soon, but if Patagonia has
-                    been calling your name, reach out now to get on the priority list.
-                  </p>
-                  <p className="text-lg text-muted-foreground mb-6">Pricing will be announced soon.</p>
-                </>
+                <p className="text-lg text-muted-foreground leading-relaxed mb-4">
+                  If Patagonia has been calling your name, reach out to get on the priority list.
+                </p>
               )}
               <p className="text-lg">
                 Connect directly with Uriel at{" "}
