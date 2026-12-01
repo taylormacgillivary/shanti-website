@@ -8,6 +8,8 @@ import { Footer } from "@/components/footer";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { MembershipSaleBanner } from "@/components/membership-sale-banner";
 import { MembershipSaleClockProvider } from "@/lib/use-membership-sale-status";
+import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 
 const queryClient = new QueryClient();
 
@@ -18,24 +20,40 @@ export function RootLayoutClient({
   children: React.ReactNode;
   allowSalePreview?: boolean;
 }) {
+  const isYttApplication = usePathname()?.replace(/\/$/, "") === "/teacher-training/ytt-200-hour/apply";
+
+  function leaveApplication(event: MouseEvent<HTMLDivElement>) {
+    // CSP belongs to the document, not a Next.js client route. Leave this
+    // private document behind so ordinary pages can load their own widgets.
+    if (!isYttApplication || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const anchor = event.target instanceof Element ? event.target.closest("a") : null;
+    if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
+    const destination = new URL(anchor.href);
+    if (destination.origin === window.location.origin && destination.pathname.replace(/\/$/, "") !== "/teacher-training/ytt-200-hour/apply") {
+      event.preventDefault();
+      window.location.assign(destination.href);
+    }
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
       <MembershipSaleClockProvider allowPreview={allowSalePreview}>
+        <div className="contents" onClickCapture={leaveApplication}>
         <div className="sticky top-0 z-[100] w-full">
           <MembershipSaleBanner />
           <Navigation />
         </div>
-        <MembershipSaleAnnouncement />
+        {!isYttApplication && <MembershipSaleAnnouncement />}
         <main className="flex-grow">{children}</main>
-        <NewsletterSignup
+        {!isYttApplication && <NewsletterSignup
           variant="section"
           title="Stay Connected"
           subtitle="Get updates on classes, workshops, retreats, and special events delivered to your inbox."
           buttonText="Subscribe"
-        />
+        />}
         <Footer />
         <Toaster position="top-center" richColors />
+        </div>
       </MembershipSaleClockProvider>
     </QueryClientProvider>
   );

@@ -69,6 +69,7 @@ interface CoursePageProps {
     investmentDetails?: ReactNode;
     /** When set, replaces investment cards/buttons with this message (e.g. while dates are TBD). */
     investmentPlaceholder?: string;
+    paymentByApplication?: boolean;
     paymentDepositLink?: string;
     paymentFullLink?: string;
     paymentDepositText?: string;
@@ -82,6 +83,7 @@ interface CoursePageProps {
     mindbodyFullRegularServiceId?: string;
     showScholarship?: boolean;
     showYinApplication?: boolean;
+    applicationHref?: string;
     fullTuitionDisclaimer?: string;
     fullRegularTuitionDisclaimer?: string;
 }
@@ -108,6 +110,7 @@ export function CoursePage({
     investment,
     investmentDetails,
     investmentPlaceholder,
+    paymentByApplication = false,
     paymentDepositLink = "#",
     paymentFullLink = "#",
     paymentDepositText = "Pay Deposit",
@@ -121,6 +124,7 @@ export function CoursePage({
     mindbodyFullRegularServiceId,
     showScholarship = false,
     showYinApplication = false,
+    applicationHref,
     fullTuitionDisclaimer,
     fullRegularTuitionDisclaimer,
 }: CoursePageProps) {
@@ -189,6 +193,7 @@ export function CoursePage({
                                 {quote}
                             </p>
                         }
+                        {applicationHref && <div className="mt-6"><Button asChild size="lg" className="gradient-sage h-auto px-7 py-3 text-white"><a href={applicationHref}>Apply for the 200-Hour Training</a></Button><p className="mt-2 text-sm text-white/90">Tell us about your practice and what you hope to learn.</p></div>}
                     </div>
                 </div>
             </div>
@@ -210,6 +215,7 @@ export function CoursePage({
                                 </div>
                             ))}
                         </div>
+                        {applicationHref && <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-sage-green/30 bg-white p-8 text-center"><h3 className="text-2xl font-bold">Begin your next chapter.</h3><p className="mt-3 leading-relaxed text-stone-600">Tell us a little about yourself and your interest in the training. No payment is needed to apply.</p><Button asChild size="lg" className="gradient-sage mt-6 h-auto px-7 py-3 text-white"><a href={applicationHref}>Start Your Application</a></Button></div>}
                         {showInfoPackageCapture && (
                             <div className="mt-16 max-w-2xl mx-auto">
                                 <div className="bg-gradient-to-br from-stone-100 to-stone-50 border border-stone-200 rounded-2xl p-8 shadow-lg">
@@ -388,6 +394,32 @@ export function CoursePage({
                                 {investmentPlaceholder}
                             </p>
                         </div>
+                    ) : investment && paymentByApplication ? (
+                        <div className="mx-auto max-w-4xl">
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <div className="rounded-lg bg-stone-100 p-6 text-center">
+                                    <h3 className="text-lg font-semibold">Early Bird Tuition</h3>
+                                    <p className="my-2 text-4xl font-bold text-sage-green">${investment.earlyBirdTuition?.toLocaleString("en-CA")}</p>
+                                    <p className="text-sm text-stone-600">Early bird pricing until {investment.earlyBirdDate}.</p>
+                                </div>
+                                <div className="rounded-lg bg-stone-100 p-6 text-center">
+                                    <h3 className="text-lg font-semibold">Regular Tuition</h3>
+                                    <p className="my-2 text-4xl font-bold text-sage-green">${regularTuition}</p>
+                                </div>
+                                <div className="rounded-lg bg-stone-100 p-6 text-center">
+                                    <h3 className="text-lg font-semibold">Deposit</h3>
+                                    <p className="my-2 text-4xl font-bold text-sage-green">${investment.deposit.toLocaleString("en-CA")}</p>
+                                    <p className="text-sm text-stone-600">Accepted applicants receive a deposit link by email to reserve their spot.</p>
+                                </div>
+                            </div>
+                            {applicationHref && (
+                                <div className="mt-6 text-center">
+                                    <Button asChild size="lg" className="gradient-sage text-white">
+                                        <a href={applicationHref}>Apply for the 200-Hour Training</a>
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
                     ) : investment && showDepositOnly ? (
                         <div className="flex justify-center">
                             <div className="w-full max-w-md p-8 bg-stone-100 rounded-lg shadow-lg text-center">
@@ -553,7 +585,9 @@ export function CoursePage({
                         ) : (
                             <>
                         <p>The deposit is not refundable. Refunds (excluding the deposit amount) are available up to 30 days prior to the beginning of training.</p>
-                        <p>Full payment is due and will be processed 30 days before training begins.</p>
+                        <p>{paymentByApplication
+                            ? "Full payment is due 30 days before training begins."
+                            : "Full payment is due and will be processed 30 days before training begins."}</p>
                             </>
                         )}
                     </div>

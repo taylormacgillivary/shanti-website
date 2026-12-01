@@ -1,6 +1,9 @@
 import { CoursePage } from "@/components/course-page";
 import { YttInfoPackageSignup } from "@/components/ytt-info-package-signup";
 import { Heart, Leaf, BookOpen, Users, Sun, Star } from "lucide-react";
+import { getYttWorkflowConfig } from "@/lib/ytt-application-workflow";
+
+export const dynamic = "force-dynamic";
 
 const whoIsThisFor = [
     {
@@ -181,6 +184,7 @@ const modules = [
 export default function YTT200HourPage() {
     return (
         <CoursePage
+            applicationHref={getYttWorkflowConfig().mode === "disabled" ? undefined : "/teacher-training/ytt-200-hour/apply"}
             title="Yoga Teacher Training"
             subtitle="Spring 2027 • A 200-Hour Foundational Journey"
             dates="Module 1: April 2-9 | Module 2: April 16-30 | Module 3: April 30 - May 2"
@@ -207,17 +211,9 @@ export default function YTT200HourPage() {
                     <p>One rate applies per registration. If you qualify for both the early-bird rate and a repeat-training rate, you’ll pay whichever is lower.</p>
                 </>
             }
-            paymentDepositLink="#"
-            paymentFullLink="#"
-            paymentDepositText="Pay Your Deposit"
-            paymentFullText="Pay Remainder of Tuition"
+            paymentByApplication={true}
             isYogaAlliance={true}
-            useMindbodyWidgets={true}
-            mindbodyDepositServiceId="1383"
-            mindbodyFullServiceId="1384"
-            mindbodyFullRegularServiceId="1633"
             showScholarship={true}
-            fullTuitionDisclaimer="Only use this link if you paid your deposit before March 1"
         />
     )
 }
