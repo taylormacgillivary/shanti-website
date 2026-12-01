@@ -30,7 +30,7 @@ function decodeMail(raw: string) {
     const encoded = mime.slice(mime.indexOf("\r\n\r\n", start) + 4).split(/\r\n--/)[0].trim();
     return Buffer.from(encoded, "base64").toString("utf8");
   };
-  return { from: decodeHeader(header("From")), to: header("To"), replyTo: header("Reply-To"), subject: decodeHeader(header("Subject")), name: decodeHeader(header("From")).split(" <")[0], body: body("text/plain"), htmlBody: body("text/html") };
+  return { from: decodeHeader(header("From")), to: header("To"), cc: header("Cc"), replyTo: header("Reply-To"), subject: decodeHeader(header("Subject")), name: decodeHeader(header("From")).split(" <")[0], body: body("text/plain"), htmlBody: body("text/html") };
 }
 function setup(overrides: Record<string, string> = {}) {
   const properties: Record<string, string> = { YTT_SIGNING_SECRET: secret, YTT_SPREADSHEET_ID: "synthetic", YTT_CALENDLY_URL: "https://calendly.com/example/program-consultation", ...overrides };
@@ -206,6 +206,34 @@ test("acceptance sends once to a marked applicant regardless of marketing opt-in
   assert.doesNotMatch(message.body, /Private sample note/);
   assert.equal(env.rows[1][11], "Sent");
   assert.ok(Number.isFinite(Date.parse(String(env.rows[1][12]))));
+});
+
+test("production launch verification copies staff and Taylor for one designated synthetic row", () => {
+  const sample = payload();
+  sample.application.fullName = "TEST — YTT launch verification";
+  sample.application.email = "macgillivary.taylor@gmail.com";
+  const env = setup({
+    YTT_INTAKE_ENABLED: "true", YTT_EMAILS_ENABLED: "true", YTT_TEST_MODE: "false",
+    YTT_ACCEPTANCE_EMAILS_ENABLED: "true", YTT_LAUNCH_TEST_ID: sample.submissionId,
+  });
+  env.rows[0].push(...env.context.YTT_ACCEPTANCE_HEADERS);
+  assert.equal(env.post(signed(sample)).stored, true);
+  env.context.processPendingApplications();
+  assert.equal(env.context.processPendingYttAcceptances().sent, 0);
+  env.rows[1][10] = "Accepted";
+  assert.equal(env.context.processPendingYttAcceptances().sent, 1);
+  assert.equal(env.messages.length, 3);
+  const staff = "ujmacgillivary@gmail.com,stephanie@shantihotyoga.ca";
+  assert.equal(env.messages[0].to, staff);
+  assert.ok(env.messages.slice(1).every(message => message.to === sample.application.email + "," + staff));
+  assert.ok(env.messages.every(message => message.cc === "taylor@shantihotyoga.ca" && message.subject.startsWith("[TEST] ")));
+  delete env.properties.YTT_LAUNCH_TEST_ID;
+  const real = { ...payload(), submissionId: randomUUID() };
+  assert.equal(env.post(signed(real)).stored, true);
+  env.context.processPendingApplications();
+  env.rows[2][10] = "Accepted";
+  assert.equal(env.context.processPendingYttAcceptances().sent, 1);
+  assert.ok(env.messages.slice(3).every(message => !message.cc && !message.subject.startsWith("[TEST] ")));
 });
 
 test("manual acceptance test sends only to the Taylor test row with all automatic sending off", () => {

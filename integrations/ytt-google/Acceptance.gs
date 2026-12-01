@@ -44,11 +44,12 @@ function yttProcessAcceptances_(testMode) {
       var payload;
       try { payload = JSON.parse(row[5]); } catch (_error) { return; }
       var app = payload && payload.application;
+      var launchTest = !testMode && yttIsLaunchTest_(payload);
       if (!app || app.applicationConsent !== true || payload.submissionId !== row[0] ||
           !payload.training || payload.training.id !== 'ytt-200-spring-2027' ||
           typeof app.email !== 'string' || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(app.email) ||
-          Boolean(yttIsTestApplication_(app)) !== testMode) return;
-      candidates.push({ row: i + 2, id: row[0], application: app });
+          (Boolean(yttIsTestApplication_(app)) !== testMode && !launchTest)) return;
+      candidates.push({ row: i + 2, id: row[0], application: app, launchTest: launchTest });
     });
 
     candidates = candidates.filter(function (candidate) { return seen[candidate.id] === 1; });
@@ -59,8 +60,8 @@ function yttProcessAcceptances_(testMode) {
     if (!candidates.length) return result;
     var from = yttVerifiedSender_();
     for (var i = 0; i < Math.min(20, candidates.length); i++) {
-      if (MailApp.getRemainingDailyQuota() < 1) break;
       var candidate = candidates[i];
+      if (MailApp.getRemainingDailyQuota() < (candidate.launchTest ? 4 : 1)) break;
       // A staff change or sort between the initial read and send can invalidate
       // the row. Check its identity and current decision before sending.
       var current = sheet.getRange(candidate.row, 1, 1, 13).getValues()[0];
@@ -75,7 +76,9 @@ function yttProcessAcceptances_(testMode) {
 }
 
 function yttSendAcceptance_(sheet, candidate, from, testMode) {
-  var mime = yttRawEmail_(yttAcceptanceMessage_(candidate.application, testMode), from);
+  var message = yttAcceptanceMessage_(candidate.application, testMode || candidate.launchTest);
+  if (candidate.launchTest) yttLaunchTestCopies_(message, candidate.application.email);
+  var mime = yttRawEmail_(message, from);
   var delivery = sheet.getRange(candidate.row, 12);
   delivery.setValue('Sending');
   SpreadsheetApp.flush();

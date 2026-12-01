@@ -20,6 +20,17 @@ function yttIsTestApplication_(app) {
     typeof app.fullName === 'string' && /^TEST(?:[ :—-]|$)/.test(app.fullName);
 }
 
+function yttIsLaunchTest_(payload) {
+  return payload && yttIsTestApplication_(payload.application) &&
+    yttProperties_().getProperty('YTT_LAUNCH_TEST_ID') === payload.submissionId;
+}
+
+function yttLaunchTestCopies_(message, applicantEmail) {
+  message.to = (applicantEmail ? applicantEmail + ',' : '') + 'ujmacgillivary@gmail.com,stephanie@shantihotyoga.ca';
+  message.cc = 'taylor@shantihotyoga.ca';
+  return message;
+}
+
 function checkWorkflowReadiness() {
   var properties = yttProperties_();
   var sheet = yttSheet_();
@@ -87,6 +98,7 @@ function yttRawEmail_(message, from) {
     'Subject: =?UTF-8?B?' + yttBase64_(yttHeader_(message.subject)) + '?=',
     'MIME-Version: 1.0'
   ];
+  if (message.cc) headers.push('Cc: ' + yttHeader_(message.cc));
   function part(type, content) {
     return 'Content-Type: ' + type + '; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n' + (yttBase64_(content).match(/.{1,76}/g) || ['']).join('\r\n');
   }
@@ -252,37 +264,42 @@ function processPendingApplications() {
       if (rows[i][6] !== 'pending' && rows[i][7] !== 'pending') continue;
       var payload = JSON.parse(rows[i][5]);
       if (testMode && !yttIsTestApplication_(payload.application)) continue;
+      var launchTest = !testMode && yttIsLaunchTest_(payload);
       // Never send an old controlled test to production staff after launch.
-      if (!testMode && yttIsTestApplication_(payload.application)) continue;
-      var subjectPrefix = testMode ? '[TEST] ' : '';
-      var testNotice = testMode ? 'CONTROLLED WORKFLOW TEST — sample data only. No application is being requested.\n\n' : '';
+      if (!testMode && yttIsTestApplication_(payload.application) && !launchTest) continue;
+      var subjectPrefix = testMode || launchTest ? '[TEST] ' : '';
+      var testNotice = testMode || launchTest ? 'CONTROLLED WORKFLOW TEST — sample data only. No application is being requested.\n\n' : '';
       var name = payload.application.preferredName || payload.application.fullName;
       if (rows[i][6] === 'pending') {
         var recordUrl = sheet.getParent().getUrl() + '#gid=' + sheet.getSheetId() + '&range=A' + (i + 1) + ':J' + (i + 1);
-        yttSend_(sheet, i + 1, 7, {
+        var staffMail = {
           to: testMode ? 'taylor@shantihotyoga.ca' : 'ujmacgillivary@gmail.com,stephanie@shantihotyoga.ca',
           replyTo: payload.application.email,
           name: 'Shanti Yoga Studios',
           subject: subjectPrefix + 'New Spring 2027 YTT application',
           body: testNotice + 'A new 200-hour YTT application is ready to review.\n\nReference: ' + payload.submissionId + '\nApplication record: ' + recordUrl + '\n\nThis application is not a confirmed place or payment. Support details are available only in the restricted record.'
-        }, testMode ? 1 : 2, from);
+        };
+        if (launchTest) yttLaunchTestCopies_(staffMail);
+        yttSend_(sheet, i + 1, 7, staffMail, launchTest ? 3 : testMode ? 1 : 2, from);
       }
       if (rows[i][7] === 'pending') {
-        yttSend_(sheet, i + 1, 8, {
+        var applicationMail = {
           to: payload.application.email,
           replyTo: testMode ? 'taylor@shantihotyoga.ca' : 'ujmacgillivary@gmail.com',
           name: 'Uriel',
           subject: subjectPrefix + 'I’ve received your Shanti 200-hour training application',
           body: testNotice + 'Hi ' + name + ',\n\nThanks, I’ve received your application for Shanti’s Spring 2027 200-Hour Yoga Teacher Training.\n\nIf you’d like to talk through the program or ask any questions, you’re welcome to book a one-on-one, 30-minute call with me:\n' + bookingUrl + '\n\nYou can also email me directly at ujmacgillivary@gmail.com\n\nConnecting with me is entirely optional. Applying does not reserve a place or require payment.\n\nWarmly,\nUriel',
           htmlBody: '<div style="font-family:Arial,Helvetica,sans-serif;line-height:1.7;color:#292524;max-width:600px">' +
-            (testMode ? '<p><strong>' + yttEscapeHtml_(testNotice) + '</strong></p>' : '') +
+            (testNotice ? '<p><strong>' + yttEscapeHtml_(testNotice) + '</strong></p>' : '') +
             '<p>Hi ' + yttEscapeHtml_(name) + ',</p><p>Thanks, I’ve received your application for Shanti’s Spring 2027 200-Hour Yoga Teacher Training.</p>' +
             '<p>If you’d like to talk through the program or ask any questions, you’re welcome to book a one-on-one, 30-minute call with me.</p>' +
             '<p><a href="' + yttEscapeHtml_(bookingUrl) + '" style="display:inline-block;padding:12px 24px;background:#617638;color:white;text-decoration:none;border-radius:6px">Book an optional call with Uriel</a></p>' +
             '<p>You can also email me directly:</p>' +
             '<p><a href="mailto:ujmacgillivary@gmail.com" style="display:inline-block;padding:12px 24px;background:#617638;color:white;text-decoration:none;border-radius:6px">Email Uriel</a></p>' +
             '<p>Connecting with me is entirely optional. Applying does not reserve a place or require payment.</p><p>Warmly,<br>Uriel</p></div>'
-        }, 1, from);
+        };
+        if (launchTest) yttLaunchTestCopies_(applicationMail, payload.application.email);
+        yttSend_(sheet, i + 1, 8, applicationMail, launchTest ? 4 : 1, from);
       }
       processed++;
     }
