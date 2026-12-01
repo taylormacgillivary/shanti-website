@@ -127,12 +127,11 @@ export function ScholarshipSection() {
               Scholarship Opportunity
             </h2>
             <p className="text-lg text-stone-600 max-w-2xl mx-auto mb-4">
-              We are pleased to offer a scholarship for our upcoming 200-Hour Yoga Teacher Training program. 
-              This opportunity is specifically designed to support an aspiring student for whom the cost of 
-              the training presents a significant financial barrier to participation.
+              We offer a $1,500 credit toward tuition for an aspiring student who faces a significant
+              financial barrier to joining our 200-Hour Yoga Teacher Training.
             </p>
             <p className="text-base font-semibold text-sage-green mb-8">
-              Application Deadline: February 1, 2026
+              Application Deadline: February 1, 2027
             </p>
             <Button
               onClick={() => setShowInfoModal(true)}
@@ -187,11 +186,14 @@ export function ScholarshipSection() {
                 </li>
                 <li className="flex items-start">
                   <span className="font-semibold min-w-[140px]">Award Amount:</span>
-                  <span className="text-sage-green font-semibold">$1,500</span>
+                  <span>
+                    A <strong className="text-sage-green">$1,500 credit toward tuition</strong>, reducing
+                    regular tuition from $3,600 to $2,100.
+                  </span>
                 </li>
                 <li className="flex items-start">
                   <span className="font-semibold min-w-[140px]">Application Deadline:</span>
-                  <span className="text-sage-green font-semibold">February 1, 2026</span>
+                  <span className="text-sage-green font-semibold">February 1, 2027</span>
                 </li>
                 <li className="flex items-start">
                   <span className="font-semibold min-w-[140px]">Purpose:</span>
@@ -235,7 +237,8 @@ export function ScholarshipSection() {
                   Scholarship Application
                 </DialogTitle>
                 <DialogDescription className="text-stone-600">
-                  Please complete all required fields below.
+                  If awarded, the scholarship applies a $1,500 credit toward your tuition, lowering
+                  regular tuition from $3,600 to $2,100. Please complete all required fields below.
                 </DialogDescription>
               </div>
             </div>
