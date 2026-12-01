@@ -15,7 +15,7 @@ const screens = {
 const steps = [
   {
     label: "Sign in", title: "Start with your Shanti account.",
-    text: <>Open <strong>Shanti Hot Yoga Studio</strong>. When prompted, sign in with the email you use to book at Shanti. If you’re unsure which email is on file, ask us at the front desk.</>,
+    text: <>Open <strong>Shanti Hot Yoga Studio</strong> and use your existing Mindbody login when prompted. If you’re unsure which email you use with Shanti, ask us at the front desk.</>,
     image: "studio", alt: "The Shanti app’s opening photo shows students practising side angle pose in the studio.", caption: "The opening screen", highlight: "",
   },
   {
@@ -57,6 +57,10 @@ export function BookingTour() {
   return (
     <section className={styles.tour} id="walkthrough" aria-labelledby="guide-title">
       <header className={styles.tourHeader}>
+        <div className={styles.signInNote}>
+          <p><strong>Already have a Shanti Mindbody login? You’re all set.</strong></p>
+          <p>Sign in to the app with the same email and password you use to book with Shanti.</p>
+        </div>
         <h2 id="guide-title">Walk through the app.</h2>
       </header>
       <div className={styles.stepNav} role="group" aria-label="Choose a walkthrough step">

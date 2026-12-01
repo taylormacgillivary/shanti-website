@@ -53,6 +53,11 @@
 .photoPhone { top: 4%; left: 10%; transform: rotate(-10deg); }
 .schedulePhone { top: 15%; left: 46%; transform: rotate(8deg); }
 .tour { padding: 4.8rem 0 3.5rem; scroll-margin-top: 7.5rem; }
+.signInNote {
+  margin-bottom: 2rem; padding: 1rem 1.2rem; border-left: 4px solid var(--green);
+  border-radius: 0 12px 12px 0; background: var(--sage); font-size: 1rem; line-height: 1.55;
+}
+.signInNote p + p { margin-top: .2rem; }
 .tourHeader h2 { margin: .5rem 0 1.5rem; font-size: clamp(2.5rem, 4vw, 3.8rem); line-height: 1.1; }
 .stepNav { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.25rem; gap: .5rem; }
 .stepNav button {
