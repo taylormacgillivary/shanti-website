@@ -49,6 +49,7 @@ interface WhoIsThisFor {
 interface CoursePageProps {
     title: string;
     subtitle: string;
+    waitlistAction?: ReactNode;
     dates: string;
     quote?: string;
     heroImage: string;
@@ -88,6 +89,7 @@ interface CoursePageProps {
 export function CoursePage({
     title,
     subtitle,
+    waitlistAction,
     dates,
     quote,
     heroImage,
@@ -151,6 +153,7 @@ export function CoursePage({
                         </div>
                     )}
                 </div>
+                {waitlistAction && <div className="mt-4 text-center">{waitlistAction}</div>}
                 {showYinApplication && <YinTrainingApplication />}
             </div>
         )
@@ -180,6 +183,7 @@ export function CoursePage({
                                 {dates}
                             </div>
                         </div>
+                        {waitlistAction && <div className="mt-3">{waitlistAction}</div>}
                         {quote &&
                             <p className="mt-4 text-lg sm:text-xl font-light italic max-w-2xl">
                                 {quote}
@@ -417,10 +421,14 @@ export function CoursePage({
                                     </p>
                                 }
                                 <div className="border-t border-stone-300 pt-4 mb-4">
-                                    <h4 className="text-lg font-semibold mb-2">Pay Deposit Now</h4>
+                                    <h4 className="text-lg font-semibold mb-2">{waitlistAction ? "Deposit" : "Pay Deposit Now"}</h4>
                                     <p className="text-3xl font-bold text-sage-green">${investment.deposit}</p>
                                 </div>
-                                {useMindbodyWidgets && mindbodyDepositServiceId ? (
+                                {waitlistAction ? (
+                                    <Button disabled size="lg" className="mt-6 w-full bg-stone-200 text-stone-600 disabled:opacity-100">
+                                        {paymentDepositText} (training full)
+                                    </Button>
+                                ) : useMindbodyWidgets && mindbodyDepositServiceId ? (
                                     <div 
                                         className="mt-6 w-full"
                                         dangerouslySetInnerHTML={{
@@ -529,6 +537,7 @@ export function CoursePage({
                          )}
                     </div>
                     ) : null}
+                    {waitlistAction && <div className="mt-6 text-center">{waitlistAction}</div>}
                     {!investmentPlaceholder && investmentDetails && (
                         <div className="max-w-3xl mx-auto mt-12 p-6 sm:p-8 bg-stone-50 rounded-lg text-stone-700 leading-relaxed">
                             {investmentDetails}

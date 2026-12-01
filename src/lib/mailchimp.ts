@@ -196,9 +196,10 @@ interface MailchimpApiError {
 export async function tagSignup({
   email,
   firstName,
+  lastName,
   listId,
   tag,
-}: { email: string; firstName: string; listId: string; tag: string }): Promise<TagSignupStatus> {
+}: { email: string; firstName: string; lastName?: string; listId: string; tag: string }): Promise<TagSignupStatus> {
   if (!process.env.MAILCHIMP_API_KEY || !process.env.MAILCHIMP_SERVER_PREFIX) {
     throw new Error('Mailchimp credentials are not configured');
   }
@@ -215,7 +216,7 @@ export async function tagSignup({
       member = await mailchimp.lists.addListMember(listId, {
         email_address: email,
         status: 'subscribed',
-        merge_fields: { FNAME: firstName },
+        merge_fields: { FNAME: firstName, ...(lastName ? { LNAME: lastName } : {}) },
       });
     } catch (addError) {
       const { status, response } = addError as MailchimpApiError;

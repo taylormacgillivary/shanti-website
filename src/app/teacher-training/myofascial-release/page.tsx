@@ -1,3 +1,4 @@
+import { MfrWaitlist } from "@/components/mfr-waitlist";
 import { CoursePage } from "@/components/course-page";
 import { Stethoscope, Brain, Leaf, Users, HelpCircle } from "lucide-react";
 
@@ -87,7 +88,7 @@ export default function MyofascialReleasePage() {
             teachers={teachers}
             faqs={faqs}
             investment={investment}
-            paymentDepositLink="https://clients.mindbodyonline.com/classic/ws?studioid=11233&stype=41&sTG=39&prodId=1283"
+            waitlistAction={<MfrWaitlist />}
             paymentFullLink="#"
             ceCredits="40 Hours"
             showDepositOnly={true}
