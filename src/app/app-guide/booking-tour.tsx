@@ -3,6 +3,15 @@
 import { useState } from "react";
 import styles from "./guide.module.css";
 
+const screens = {
+  studio: { file: "studio.jpg", width: 720, height: 1561 },
+  schedule: { file: "schedule.jpg", width: 720, height: 1561 },
+  class: { file: "class.jpg", width: 720, height: 1561 },
+  passes: { file: "passes.webp", width: 402, height: 874 },
+  workshops: { file: "workshops.webp", width: 402, height: 874 },
+  editProfile: { file: "edit-profile.webp", width: 402, height: 874 },
+};
+
 const steps = [
   {
     label: "Sign in", title: "Start with your Shanti account.",
@@ -26,24 +35,25 @@ const steps = [
   },
   {
     label: "Check your passes", title: "See what’s left on your pass.",
-    text: <>Tap <strong>Profile</strong>, then <strong>Passes</strong>. Open your active passes to check how many classes you have left on a class pack and when each pass expires.</>,
-    image: "schedule", alt: "The Profile button is in the bottom menu of the Shanti app.", caption: "Start in Profile to find your passes", highlight: "profile",
+    text: <>Tap <strong>Profile</strong>, then <strong>Passes</strong>. Look under <strong>Active</strong> for your passes, how many classes are left on a class pack, and when it expires.</>,
+    image: "passes", alt: "Shanti’s Profile screen with Passes selected and an Active section below.", caption: "Profile → Passes", highlight: "passes",
   },
   {
     label: "Browse workshops", title: "See what workshops are coming up.",
-    text: <>Tap <strong>Book</strong>, choose your studio at the top, then switch from <strong>Classes</strong> to <strong>Workshops</strong>. You can also <a className={styles.inlineLink} href="/workshops">see upcoming workshops on the Shanti website</a>.</>,
-    image: "schedule", alt: "The Workshops tab is beside Classes at the top of the Shanti Book screen.", caption: "Where to find Workshops", highlight: "workshops",
+    text: <>Tap <strong>Book</strong>, choose a studio, then tap <strong>Workshops</strong>. If you see “No enrollments available,” try another studio or <a className={styles.inlineLink} href="/workshops">browse upcoming workshops on the Shanti website</a>.</>,
+    image: "workshops", alt: "The Halifax Book screen with Workshops selected. It shows No enrollments available.", caption: "Book → Workshops · Halifax example", highlight: "workshops",
   },
   {
     label: "Manage your profile", title: "Keep your account details up to date.",
-    text: <>Tap <strong>Profile</strong> in the bottom menu, then tap <strong>Edit</strong> to review and update the account details available to you in the app.</>,
-    image: "schedule", alt: "The Profile button is in the bottom menu of the Shanti app.", caption: "Where to open your profile", highlight: "profile",
+    text: <>Tap <strong>Profile</strong>, then <strong>Edit</strong> at the top right. Update your details and tap <strong>Save</strong> when you’re done.</>,
+    image: "editProfile", alt: "Shanti’s Edit Profile screen with contact fields and a Save button. Personal details are hidden.", caption: "Edit Profile · personal details hidden", highlight: "",
   },
-];
+] as const;
 
 export function BookingTour() {
   const [current, setCurrent] = useState(0);
   const step = steps[current];
+  const screen = screens[step.image];
   return (
     <section className={styles.tour} id="walkthrough" aria-labelledby="guide-title">
       <header className={styles.tourHeader}>
@@ -66,7 +76,7 @@ export function BookingTour() {
         </div>
         <figure className={styles.figure}>
           <div className={styles.tourPhone}>
-            <img src={`/images-in-use/app-guide/${step.image}.jpg`} alt={step.alt} width="720" height="1561" />
+            <img src={`/images-in-use/app-guide/${screen.file}`} alt={step.alt} width={screen.width} height={screen.height} />
             {step.highlight && <span aria-hidden="true" className={`${styles.highlight} ${styles[step.highlight]}`} />}
           </div>
           <figcaption>{step.caption}</figcaption>

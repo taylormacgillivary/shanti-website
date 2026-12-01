@@ -75,7 +75,8 @@
 .location { inset: 6% 66% 90.8% 3.5%; }
 .book { inset: 83.7% 4% 11.7%; }
 .profile { inset: 90.9% 21% 3.8% 61.4%; }
-.workshops { inset: 11.65% 51% 84.7% 22%; }
+.passes { inset: 35.8% 40% 60% 40%; }
+.workshops { inset: 13% 52% 82.5% 21%; }
 .help { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 0 0 4rem; }
 .help h2 { font-size: 2rem; margin-bottom: .3rem; }
 .help p { max-width: 60ch; }
