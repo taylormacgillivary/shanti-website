@@ -21,7 +21,7 @@ export function GiftCardSection() {
             Your First Two Weeks for Only <span className="gradient-sage-text">$39</span>
           </h1>
           <p className="mt-6 text-lg md:text-xl max-w-2xl mx-auto">
-            Our aim is to serve you and what you need. We have teachers of all different backgrounds and trainings, and offer classes across the wide spectrum of yoga. Try them all with your intro pass and find what you love.
+            Our aim is to serve you and what you need. We have teachers of all different backgrounds and trainings, and offer a wide range of yoga classes as well as Pilates. Try them all with your intro pass and find what you love.
           </p>
           <div className="mt-8">
             <div 
