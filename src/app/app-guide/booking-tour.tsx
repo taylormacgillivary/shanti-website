@@ -24,6 +24,21 @@ const steps = [
     text: <>Tap <strong>Profile</strong> in the bottom menu, then open <strong>Schedule</strong>. Look for your class among your upcoming visits and check the studio and time before you head out.</>,
     image: "schedule", alt: "On the Shanti schedule screen, Profile is the fourth item in the bottom menu.", caption: "Where to find Profile", highlight: "profile",
   },
+  {
+    label: "Check your passes", title: "See what’s left on your pass.",
+    text: <>Tap <strong>Profile</strong>, then <strong>Passes</strong>. Open your active passes to check how many classes you have left on a class pack and when each pass expires.</>,
+    image: "schedule", alt: "The Profile button is in the bottom menu of the Shanti app.", caption: "Start in Profile to find your passes", highlight: "profile",
+  },
+  {
+    label: "Browse workshops", title: "See what workshops are coming up.",
+    text: <>Tap <strong>Book</strong>, choose your studio at the top, then switch from <strong>Classes</strong> to <strong>Workshops</strong>. You can also <a className={styles.inlineLink} href="/workshops">see upcoming workshops on the Shanti website</a>.</>,
+    image: "schedule", alt: "The Workshops tab is beside Classes at the top of the Shanti Book screen.", caption: "Where to find Workshops", highlight: "workshops",
+  },
+  {
+    label: "Manage your profile", title: "Keep your account details up to date.",
+    text: <>Tap <strong>Profile</strong> in the bottom menu, then tap <strong>Edit</strong> to review and update the account details available to you in the app.</>,
+    image: "schedule", alt: "The Profile button is in the bottom menu of the Shanti app.", caption: "Where to open your profile", highlight: "profile",
+  },
 ];
 
 export function BookingTour() {
@@ -32,7 +47,6 @@ export function BookingTour() {
   return (
     <section className={styles.tour} id="walkthrough" aria-labelledby="guide-title">
       <header className={styles.tourHeader}>
-        <p className={styles.eyebrow}>A guide to your first booking</p>
         <h2 id="guide-title">Walk through the app.</h2>
       </header>
       <div className={styles.stepNav} role="group" aria-label="Choose a walkthrough step">

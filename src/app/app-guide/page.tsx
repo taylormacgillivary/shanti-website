@@ -4,7 +4,7 @@ import { BookingTour } from "./booking-tour";
 import styles from "./guide.module.css";
 
 const title = "The Shanti app | Shanti Hot Yoga";
-const description = "Download the Shanti Hot Yoga Studio app and follow a visual guide to booking your next class in Halifax, Bedford or Dartmouth.";
+const description = "Download the Shanti Hot Yoga Studio app and learn how to book classes, check your passes, browse workshops, and manage your profile.";
 
 export const metadata: Metadata = {
   title, description,
@@ -22,12 +22,12 @@ export default function AppGuide() {
           <div className={styles.intro}>
             <p className={styles.eyebrow}>Shanti Hot Yoga Studio app</p>
             <h1>Your next class,<br /><em>at your fingertips.</em></h1>
-            <p className={styles.lead}>Find a class in Halifax, Bedford or Dartmouth, save your spot, and see what’s coming up in your practice.</p>
+            <p className={styles.lead}>Find a class in Halifax, Bedford or Dartmouth, check your passes, and see what workshops are coming up.</p>
             <div className={styles.stores} aria-label="Download the app">
               <a href="https://apps.apple.com/ca/app/shanti-hot-yoga-studio/id6833935400"><Smartphone aria-hidden="true" /><span>Get it for iPhone</span></a>
               <a href="https://play.google.com/store/apps/details?id=com.fitnessmobileapps.shantihotyoga"><Play aria-hidden="true" /><span>Get it for Android</span></a>
             </div>
-            <a className={styles.tourLink} href="#walkthrough">Show me how to book a class</a>
+            <a className={styles.tourLink} href="#walkthrough">Explore the app walkthrough</a>
           </div>
           <div className={styles.heroArt} aria-hidden="true">
             <div className={styles.orbit} />

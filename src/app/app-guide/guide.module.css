@@ -35,6 +35,7 @@
 .stores a:nth-child(2) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #768978; }
 .stores svg { width: 17px; height: 17px; }
 .tourLink { display: inline-block; padding-block: .45rem; font-weight: 550; text-decoration: underline; text-underline-offset: .28em; }
+.inlineLink { color: var(--green); text-decoration: underline; text-underline-offset: .18em; }
 .page :is(a,button):focus-visible { outline: 3px solid #a35e20; outline-offset: 4px; }
 .page button { cursor: pointer; }
 .stores a:hover, .controls button:hover, .help a:hover { filter: brightness(.86); }
@@ -74,6 +75,7 @@
 .location { inset: 6% 66% 90.8% 3.5%; }
 .book { inset: 83.7% 4% 11.7%; }
 .profile { inset: 90.9% 21% 3.8% 61.4%; }
+.workshops { inset: 11.65% 51% 84.7% 22%; }
 .help { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 0 0 4rem; }
 .help h2 { font-size: 2rem; margin-bottom: .3rem; }
 .help p { max-width: 60ch; }
