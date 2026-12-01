@@ -8,7 +8,7 @@ const screens = {
   schedule: { file: "schedule.jpg", width: 720, height: 1561 },
   class: { file: "class.jpg", width: 720, height: 1561 },
   passes: { file: "passes.webp", width: 402, height: 874 },
-  workshops: { file: "workshops.webp", width: 402, height: 874 },
+  workshops: { file: "workshops.webp", width: 804, height: 1748 },
   editProfile: { file: "edit-profile.webp", width: 402, height: 874 },
 };
 
@@ -41,7 +41,7 @@ const steps = [
   {
     label: "Browse workshops", title: "See what workshops are coming up.",
     text: <>Tap <strong>Book</strong>, choose a studio, then tap <strong>Workshops</strong>. If you see “No enrollments available,” try another studio or <a className={styles.inlineLink} href="/workshops">browse upcoming workshops on the Shanti website</a>.</>,
-    image: "workshops", alt: "The Halifax Book screen with Workshops selected. It shows No enrollments available.", caption: "Book → Workshops · Halifax example", highlight: "workshops",
+    image: "workshops", alt: "The Halifax Workshops tab showing a fictional Yoga Foundations workshop.", caption: "Book → Workshops · Sample listing", highlight: "workshops",
   },
   {
     label: "Manage your profile", title: "Keep your account details up to date.",
