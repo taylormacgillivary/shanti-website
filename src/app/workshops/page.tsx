@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -22,6 +23,14 @@ declare global {
   }
 }
 
+
+interface WorkshopSession {
+  location: string;
+  instructor: string;
+  date: string;
+  time: string;
+  enrollmentId: number;
+}
 
 interface Workshop {
   title: string;
@@ -39,48 +48,73 @@ interface Workshop {
   featured?: boolean;
   imagePosition?: string;
   widgetId?: string;
-  registrationUrl?: string;
+  sessions?: WorkshopSession[];
   registrationClosed?: boolean;
   hasMultipleOptions?: boolean;
   takeHome?: string;
   hideLocationBadge?: boolean;
 }
 
+type WorkshopRegistration = Pick<Workshop, "title" | "dates" | "widgetId" | "registrationClosed" | "hasMultipleOptions"> & {
+  enrollmentId?: number;
+};
+
 const workshops: Workshop[] = [
   {
     title: "Prenatal Yoga",
-    instructor: "Prily MacPhee",
     description: "Prenatal Yoga is an incredible way to tune into your body in an intimate way as it undergoes a very challenging and magical transformation. Prenatal Yoga will help strengthen both the body and mind during your pregnancy and in preparation for labour while connecting you to a like-minded group. With everyone at a different stage of pregnancy, the community building aspect can be extremely valuable, while at the same time, building a closer connection to the little one in your belly!",
-    location: "Bedford",
-    dates: [
-      "<strong>Bedford:</strong> November 23rd – December 14th, 2026",
-      "<strong>When:</strong> Mondays, 6:00 pm – 7:00 pm"
-    ],
-    duration: "4 Week Program",
-    cost: "$80 + tax",
-    discount: "$80 + tax",
-    dropIn: "Dartmouth prenatal sessions return in the new year.",
+    location: "Bedford & Dartmouth",
+    dates: [],
+    duration: "4-week series",
+    discount: "$80 + tax per series",
     image: "/images-in-use/prenatal-2017.jpg",
-    registrationUrl: "https://cart.mindbodyonline.com/sites/1889/cart/add_booking?item%5Bclass_schedule_id%5D=4297&item%5Binfo%5D=Mon.+Nov+23%2C+2026++6%3A00+pm&item%5Bmbo_id%5D=4297&item%5Bmbo_location_id%5D=2&item%5Bname%5D=Pre-Natal%3A+4+Weeks%2C+2026+BEDFORD&item%5Btype%5D=Enrollment&theme=modern&widget_type=enrollment",
-    registrationClosed: false,
+    widgetId: "689767685be",
+    sessions: [
+      {
+        location: "Bedford",
+        instructor: "Stephanie Morton, subbing for Prily MacPhee",
+        date: "Starts Monday, January 4, 2027",
+        time: "Mondays, 6:00–7:00 pm",
+        enrollmentId: 4306,
+      },
+      {
+        location: "Dartmouth",
+        instructor: "Niki Smith",
+        date: "Starts Thursday, January 7, 2027",
+        time: "Thursdays, 5:30–6:30 pm",
+        enrollmentId: 4305,
+      },
+    ],
     featured: true,
     hideLocationBadge: true,
   },
   {
-    title: "Pop-up Ashtanga Full Primary Series",
-    instructor: "Andrea Gracia",
-    description: "Join Andrea Gracia for a rare and special two-hour led full Primary Series. This is a rare opportunity to experience Andrea’s expertise in a led class, and one that may not come around again for a while.",
+    title: "New Year’s Day Yoga",
+    instructor: "Emilie Fabre",
+    description: "Start your new year by inviting a release of the old, a curiosity about the new, and a grounding into what is right now. This two-hour practice begins with vinyasa, settles into yin, and closes with a meditation to bring your whole self into 2027.",
+    location: "Dartmouth",
+    dates: [
+      "<strong>Date:</strong> Friday, January 1, 2027",
+      "<strong>Time:</strong> 10:30 am–12:30 pm",
+    ],
+    discount: "$15 + tax for members · $25 + tax for non-members",
+    image: "/images-in-use/teachers-used/emilie-fabre.jpg",
+    widgetId: "6811032385be",
+  },
+  {
+    title: "“The Gift of Flowers” Art Meditation: Pressed Flowers Workshop",
+    instructor: "Sasha Sheppard",
+    description: "Join artist Sasha Sheppard for a two-hour introduction to Oshibana, the Japanese art of creating pictures with pressed flowers. We’ll begin with a short guided meditation, then arrange pressed flowers and leaves to create a framed piece of botanical art to take home. All materials are provided and no art experience is needed.",
+    fullDescription: "All materials are provided, including fresh and hand-pressed local flowers, watercolour paper, a brush, glue, and a frame. Sasha will offer gentle guidance as you create your own framed botanical artwork to take home.",
     location: "Bedford",
     dates: [
-      "<strong>Date:</strong> Saturday, October 24th, 2026",
-      "<strong>From:</strong> 11:30 am – 1:30 pm"
+      "<strong>Date:</strong> Sunday, January 24, 2027",
+      "<strong>Time:</strong> 2:00–4:00 pm",
     ],
-    duration: "2 Hour Class",
-    cost: "$30 + tax",
-    discount: "$30 + tax",
-    image: "/images-in-use/teachers-used/andrea-gracia.jpg",
-    imagePosition: "center bottom",
-    widgetId: "6811718985be",
+    cost: "$90 + tax",
+    discount: "$90 + tax",
+    image: "/images-in-use/pressed-flowers-2.jpg",
+    widgetId: "6811247685be",
   },
 ];
 
@@ -104,7 +138,7 @@ const savedWorkshops: Workshop[] = [
 ];
 
 export default function WorkshopsPage() {
-  const [selectedWorkshop, setSelectedWorkshop] = useState<Workshop | null>(null);
+  const [selectedWorkshop, setSelectedWorkshop] = useState<WorkshopRegistration | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [descriptionWorkshop, setDescriptionWorkshop] = useState<Workshop | null>(null);
   const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
@@ -176,7 +210,7 @@ export default function WorkshopsPage() {
   }, [isModalOpen]);
 
   // Helper function to check if workshop registration is closed based on dates
-  const isRegistrationClosed = (workshop: Workshop): boolean => {
+  const isRegistrationClosed = (workshop: Pick<Workshop, "dates" | "registrationClosed">): boolean => {
     // If manually set, use that
     if (workshop.registrationClosed !== undefined) {
       return workshop.registrationClosed;
@@ -218,7 +252,7 @@ export default function WorkshopsPage() {
     return true;
   };
 
-  const handleRegisterClick = (workshop: Workshop) => {
+  const handleRegisterClick = (workshop: WorkshopRegistration) => {
     setSelectedWorkshop(workshop);
     setIsModalOpen(true);
   };
@@ -317,12 +351,34 @@ export default function WorkshopsPage() {
                   </div>
                 )}
 
-                {workshop.registrationUrl && !isRegistrationClosed(workshop) ? (
-                  <Button asChild className="gradient-sage text-white hover:opacity-90 shadow-lg">
-                    <a href={workshop.registrationUrl} target="_blank" rel="noopener noreferrer">
-                      Register Now
-                    </a>
-                  </Button>
+                {workshop.sessions ? (
+                  <ul className="grid gap-4 sm:grid-cols-2">
+                    {workshop.sessions.map((session) => (
+                      <li key={session.location} className="flex flex-col items-start gap-3 rounded-xl border border-sage-green/20 p-4">
+                        <div className="flex-1 space-y-1">
+                          <h3 className="font-semibold">{session.location}</h3>
+                          <p className="text-sm text-muted-foreground">{session.date}</p>
+                          <p className="text-sm text-muted-foreground">{session.time}</p>
+                          <p className="text-sm text-muted-foreground">with {session.instructor}</p>
+                        </div>
+                        {isRegistrationClosed({ dates: [session.date] }) ? (
+                          <p className="text-sm text-muted-foreground">This series has started</p>
+                        ) : (
+                          <Button
+                            onClick={() => handleRegisterClick({
+                              title: `${workshop.title} — ${session.location}`,
+                              dates: [session.date],
+                              widgetId: workshop.widgetId,
+                              enrollmentId: session.enrollmentId,
+                            })}
+                            className="gradient-sage text-white hover:opacity-90"
+                          >
+                            Register for {session.location}
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
                   <Button
                     onClick={() => handleRegisterClick(workshop)}
@@ -340,7 +396,7 @@ export default function WorkshopsPage() {
       {/* Other Workshops Grid */}
       <section className="py-24 bg-gradient-to-b from-muted/30 to-background">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {workshops.filter(w => !w.featured).map((workshop, index) => (
               <div key={index} className="bg-white rounded-xl overflow-hidden shadow-lg flex flex-col">
                 {workshop.image ? (
@@ -349,7 +405,7 @@ export default function WorkshopsPage() {
                       src={workshop.image}
                       alt={workshop.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover"
                       style={workshop.imagePosition ? { objectPosition: workshop.imagePosition } : undefined}
                     />
@@ -431,18 +487,13 @@ export default function WorkshopsPage() {
                 </div>
               </div>
             ))}
-            <div className="rounded-xl border border-dashed border-sage-green/30 bg-sage-green/5 flex items-center justify-center min-h-[280px] p-8">
-              <p className="text-center text-2xl md:text-3xl font-medium text-muted-foreground">
-                More Fall Workshops Coming Soon!
-              </p>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Registration Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle className="text-3xl font-bold mb-2">
               {selectedWorkshop?.title}
@@ -471,7 +522,18 @@ export default function WorkshopsPage() {
                 </Button>
               </div>
             ) : selectedWorkshop?.widgetId ? (
-              <div className="bg-gradient-to-b from-muted/20 to-background p-6 rounded-lg border border-sage-green/20">
+              <div
+                className="bg-gradient-to-b from-muted/20 to-background p-6 rounded-lg border border-sage-green/20"
+                data-enrollment-id={selectedWorkshop.enrollmentId}
+              >
+                {selectedWorkshop.enrollmentId && (
+                  <style>{`
+                    [data-enrollment-id="${selectedWorkshop.enrollmentId}"] .healcode.enrollments > :is(.header, .navigation),
+                    [data-enrollment-id="${selectedWorkshop.enrollmentId}"] .healcode.enrollments .enrollment:not([data-hc-mbo-class-id="${selectedWorkshop.enrollmentId}"]) {
+                      display: none !important;
+                    }
+                  `}</style>
+                )}
                 <div 
                   dangerouslySetInnerHTML={{ 
                     __html: `<healcode-widget data-type="enrollments" data-widget-partner="object" data-widget-id="${selectedWorkshop.widgetId}" data-widget-version="0"></healcode-widget>` 
@@ -514,10 +576,12 @@ export default function WorkshopsPage() {
           </DialogHeader>
           <div className="mt-4 space-y-4">
             {descriptionWorkshop?.fullDescription && (
-              <div 
-                className="text-muted-foreground leading-relaxed prose prose-sage max-w-none"
-                dangerouslySetInnerHTML={{ __html: descriptionWorkshop.fullDescription }}
-              />
+              <DialogDescription asChild>
+                <div
+                  className="text-muted-foreground leading-relaxed prose prose-sage max-w-none"
+                  dangerouslySetInnerHTML={{ __html: descriptionWorkshop.fullDescription }}
+                />
+              </DialogDescription>
             )}
             <div className="pt-4 border-t border-sage-green/20 space-y-2">
               {descriptionWorkshop?.dates.map((date, i) => (
