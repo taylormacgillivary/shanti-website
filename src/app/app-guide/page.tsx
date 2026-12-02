@@ -53,6 +53,16 @@ export default function AppGuide() {
             <p>Tap <strong>Buy</strong> to see which memberships you can purchase in the app. You can also <a className={styles.inlineLink} href="/memberships">browse Shanti’s memberships online</a>.</p>
             <p>To cancel, look under <strong>More</strong> for <strong>Manage or cancel contracts</strong>. If your plan shows <strong>Terminate</strong>, follow the prompts. You can also <a className={styles.inlineLink} href="/memberships/suspend-or-cancel">request a cancellation on the Shanti website</a>.</p>
           </div>
+          <div className={styles.feature}>
+            <h3>Get alerts for sales and studio news</h3>
+            <p>Go to <strong>More → Settings → Push Notifications</strong> and turn on <strong>Promotions, news, events, and more</strong> for your studio. Allow Shanti notifications in your phone’s settings to hear about upcoming membership sales and other studio updates.</p>
+            <p>Turn on <strong>Booking &amp; waitlist status</strong> to get an alert when you move off the waitlist and into a class.</p>
+          </div>
+          <div className={styles.feature}>
+            <h3>Add booked classes to your calendar</h3>
+            <p>After booking, look for <strong>Add to Calendar</strong>. Tap it to save the class to your phone’s calendar and allow calendar access if prompted.</p>
+            <p>Set how early you’d like a reminder under <strong>More → Settings → Calendar reminder</strong>. That reminder is included when you add a class to your calendar.</p>
+          </div>
         </div>
       </section>
       <aside className={styles.help}>
