@@ -13,7 +13,7 @@
   text-wrap: balance;
 }
 .hero { overflow: hidden; background: var(--sage); }
-.heroInner, .tour, .help {
+.heroInner, .tour, .cancellation, .help {
   width: min(1120px, calc(100% - 6rem));
   margin-inline: auto;
 }
@@ -82,17 +82,24 @@
 .profile { inset: 90.9% 21% 3.8% 61.4%; }
 .passes { inset: 35.8% 40% 60% 40%; }
 .workshops { inset: 13% 52% 82.5% 21%; }
+.cancellation {
+  margin-bottom: 2.75rem; padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line); border-radius: 16px; background: var(--sage);
+  scroll-margin-top: 7.5rem;
+}
+.cancellation h2, .help h2 { font-size: 2rem; margin-bottom: .3rem; }
+.cancellation ol { list-style: decimal; padding-left: 1.4rem; line-height: 1.65; }
+.cancellation li + li { margin-top: .3rem; }
 .help { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 0 0 4rem; }
-.help h2 { font-size: 2rem; margin-bottom: .3rem; }
 .help p { max-width: 60ch; }
 .help a { flex: none; }
 @media (max-width: 800px) {
-  .heroInner, .tour, .help { width: calc(100% - 3rem); }
+  .heroInner, .tour, .cancellation, .help { width: calc(100% - 3rem); }
   .heroInner { min-height: 430px; gap: .5rem; }
   .stepNav { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 650px) {
-  .heroInner, .tour, .help { width: calc(100% - 2.25rem); }
+  .heroInner, .tour, .cancellation, .help { width: calc(100% - 2.25rem); }
   .heroInner, .spread { grid-template-columns: 1fr; }
   .intro { padding: 2.5rem 0 .3rem; }
   .intro h1 { font-size: clamp(3rem, 10vw, 4.15rem); }

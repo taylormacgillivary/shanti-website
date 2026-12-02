@@ -37,6 +37,14 @@ export default function AppGuide() {
         </div>
       </header>
       <BookingTour />
+      <section className={styles.cancellation} id="cancel-a-class" aria-labelledby="cancel-class-title">
+        <h2 id="cancel-class-title">How to cancel a class</h2>
+        <ol>
+          <li>Open the Shanti app and tap <strong>Profile</strong>, then <strong>Schedule</strong>.</li>
+          <li>Under <strong>Upcoming</strong>, find your class and tap <strong>Cancel</strong>.</li>
+          <li>Tap <strong>Yes</strong> when the app asks you to confirm.</li>
+        </ol>
+      </section>
       <aside className={styles.help}>
         <div><h2>Need a hand?</h2><p>If you’re unsure which email is on your account or can’t find your pass, we can help you get set up.</p></div>
         <a href="mailto:info@shantihotyoga.ca">Email the studio</a>
