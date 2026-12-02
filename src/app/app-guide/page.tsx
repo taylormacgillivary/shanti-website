@@ -37,13 +37,23 @@ export default function AppGuide() {
         </div>
       </header>
       <BookingTour />
-      <section className={styles.cancellation} id="cancel-a-class" aria-labelledby="cancel-class-title">
-        <h2 id="cancel-class-title">How to cancel a class</h2>
-        <ol>
-          <li>Open the Shanti app and tap <strong>Profile</strong>, then <strong>Schedule</strong>.</li>
-          <li>Under <strong>Upcoming</strong>, find your class and tap <strong>Cancel</strong>.</li>
-          <li>Tap <strong>Yes</strong> when the app asks you to confirm.</li>
-        </ol>
+      <section className={styles.additionalFeatures} id="additional-features" aria-labelledby="features-title">
+        <h2 id="features-title">Additional features</h2>
+        <div className={styles.featureGrid}>
+          <div className={styles.feature} id="cancel-a-class">
+            <h3>Cancel a class</h3>
+            <ol>
+              <li>Open the Shanti app and tap <strong>Profile</strong>, then <strong>Schedule</strong>.</li>
+              <li>Under <strong>Upcoming</strong>, find your class and tap <strong>Cancel</strong>.</li>
+              <li>Tap <strong>Yes</strong> when the app asks you to confirm.</li>
+            </ol>
+          </div>
+          <div className={styles.feature}>
+            <h3>Buy or manage a membership</h3>
+            <p>Tap <strong>Buy</strong> to see which memberships you can purchase in the app. You can also <a className={styles.inlineLink} href="/memberships">browse Shanti’s memberships online</a>.</p>
+            <p>To cancel, look under <strong>More</strong> for <strong>Manage or cancel contracts</strong>. If your plan shows <strong>Terminate</strong>, follow the prompts. You can also <a className={styles.inlineLink} href="/memberships/suspend-or-cancel">request a cancellation on the Shanti website</a>.</p>
+          </div>
+        </div>
       </section>
       <aside className={styles.help}>
         <div><h2>Need a hand?</h2><p>If you’re unsure which email is on your account or can’t find your pass, we can help you get set up.</p></div>
