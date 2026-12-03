@@ -144,8 +144,6 @@ const workshops: Workshop[] = [
         enrollmentId: 4305,
       },
     ],
-    featured: true,
-    hideLocationBadge: true,
   },
   {
     title: "New Year’s Day Yoga",
@@ -316,6 +314,56 @@ export default function WorkshopsPage() {
     setIsModalOpen(true);
   };
 
+  function renderWorkshopSessions(
+    workshop: Workshop,
+    sessions: WorkshopSession[],
+    LocationHeading: "h3" | "h4",
+  ) {
+    const columns = workshop.featured
+      ? "sm:grid-cols-2"
+      : "grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]";
+
+    return (
+      <ul className={`grid gap-4 ${columns}`}>
+        {sessions.map((session) => (
+          <li key={session.location} className="flex flex-col items-start gap-3 rounded-xl border border-sage-green/20 p-4">
+            <div className="flex-1 space-y-1">
+              <LocationHeading className="font-semibold">{session.location}</LocationHeading>
+              <p className="text-sm text-muted-foreground">{session.date}</p>
+              <p className="text-sm text-muted-foreground">{session.time}</p>
+              {session.instructor && (
+                <p className="text-sm text-muted-foreground">with {session.instructor}</p>
+              )}
+            </div>
+            {isRegistrationClosed({ dates: [session.date] }) ? (
+              <p className="text-sm text-muted-foreground">
+                {session.registrationUrl ? "Registration has closed" : "This series has started"}
+              </p>
+            ) : session.registrationUrl ? (
+              <Button asChild className="gradient-sage text-white hover:opacity-90">
+                <a href={session.registrationUrl} target="_blank" rel="noopener noreferrer">
+                  Register for {session.location}
+                </a>
+              </Button>
+            ) : (
+              <Button
+                onClick={() => handleRegisterClick({
+                  title: `${workshop.title} — ${session.location}`,
+                  dates: [session.date],
+                  widgetId: workshop.widgetId,
+                  enrollmentId: session.enrollmentId,
+                })}
+                className="gradient-sage text-white hover:opacity-90"
+              >
+                Register for {session.location}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <>
       <PageHero
@@ -425,43 +473,7 @@ export default function WorkshopsPage() {
                 )}
 
                 {workshop.sessions ? (
-                  <ul className="grid gap-4 sm:grid-cols-2">
-                    {workshop.sessions.map((session) => (
-                      <li key={session.location} className="flex flex-col items-start gap-3 rounded-xl border border-sage-green/20 p-4">
-                        <div className="flex-1 space-y-1">
-                          <h3 className="font-semibold">{session.location}</h3>
-                          <p className="text-sm text-muted-foreground">{session.date}</p>
-                          <p className="text-sm text-muted-foreground">{session.time}</p>
-                          {session.instructor && (
-                            <p className="text-sm text-muted-foreground">with {session.instructor}</p>
-                          )}
-                        </div>
-                        {isRegistrationClosed({ dates: [session.date] }) ? (
-                          <p className="text-sm text-muted-foreground">
-                            {session.registrationUrl ? "Registration has closed" : "This series has started"}
-                          </p>
-                        ) : session.registrationUrl ? (
-                          <Button asChild className="gradient-sage text-white hover:opacity-90">
-                            <a href={session.registrationUrl} target="_blank" rel="noopener noreferrer">
-                              Register for {session.location}
-                            </a>
-                          </Button>
-                        ) : (
-                          <Button
-                            onClick={() => handleRegisterClick({
-                              title: `${workshop.title} — ${session.location}`,
-                              dates: [session.date],
-                              widgetId: workshop.widgetId,
-                              enrollmentId: session.enrollmentId,
-                            })}
-                            className="gradient-sage text-white hover:opacity-90"
-                          >
-                            Register for {session.location}
-                          </Button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  renderWorkshopSessions(workshop, workshop.sessions, "h3")
                 ) : (
                   <Button
                     onClick={() => handleRegisterClick(workshop)}
@@ -560,12 +572,16 @@ export default function WorkshopsPage() {
                     </div>
                   )}
                   <div className="mt-auto pt-2">
-                    <Button 
-                      onClick={() => handleRegisterClick(workshop)}
-                      className="w-full gradient-sage text-white hover:opacity-90"
-                    >
-                      Register Now
-                    </Button>
+                    {workshop.sessions ? (
+                      renderWorkshopSessions(workshop, workshop.sessions, "h4")
+                    ) : (
+                      <Button
+                        onClick={() => handleRegisterClick(workshop)}
+                        className="w-full gradient-sage text-white hover:opacity-90"
+                      >
+                        Register Now
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -612,7 +628,7 @@ export default function WorkshopsPage() {
                 {selectedWorkshop.enrollmentId && (
                   <style>{`
                     [data-enrollment-id="${selectedWorkshop.enrollmentId}"] .healcode.enrollments > :is(.header, .navigation),
-                    [data-enrollment-id="${selectedWorkshop.enrollmentId}"] .healcode.enrollments .enrollment:not([data-hc-mbo-class-id="${selectedWorkshop.enrollmentId}"]) {
+                    [data-enrollment-id="${selectedWorkshop.enrollmentId}"] [data-hc-mbo-class-id]:not([data-hc-mbo-class-id="${selectedWorkshop.enrollmentId}"]) {
                       display: none !important;
                     }
                   `}</style>
