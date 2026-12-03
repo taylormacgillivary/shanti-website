@@ -375,9 +375,9 @@ export default function WorkshopsPage() {
 
       {/* Featured Workshop */}
       {workshops.filter(w => w.featured).map((workshop) => (
-        <section key={workshop.title} id={workshop.id} className="scroll-mt-24 py-24 bg-gradient-to-b from-background to-muted/30">
+        <section key={workshop.title} id={workshop.id} className="scroll-mt-24 pt-24 pb-12 bg-gradient-to-b from-background to-muted/30">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div className="grid grid-cols-1 items-start gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-5">
               {workshop.image ? (
                 <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
                   <Image
@@ -409,7 +409,7 @@ export default function WorkshopsPage() {
                 </div>
               )}
 
-              <div className="space-y-6">
+              <div className="space-y-6 lg:col-start-2 lg:row-start-1 lg:row-span-2">
                 <Badge variant="secondary" className="mb-4 bg-sage-green/10 text-sage-green border-sage-green/20">
                   Featured Workshop
                 </Badge>
@@ -472,9 +472,7 @@ export default function WorkshopsPage() {
                   </div>
                 )}
 
-                {workshop.sessions ? (
-                  renderWorkshopSessions(workshop, workshop.sessions, "h3")
-                ) : (
+                {!workshop.sessions && (
                   <Button
                     onClick={() => handleRegisterClick(workshop)}
                     className="gradient-sage text-white hover:opacity-90 shadow-lg"
@@ -483,15 +481,21 @@ export default function WorkshopsPage() {
                   </Button>
                 )}
               </div>
+
+              {workshop.sessions && (
+                <div className="lg:col-start-1 lg:row-start-2">
+                  {renderWorkshopSessions(workshop, workshop.sessions, "h3")}
+                </div>
+              )}
             </div>
           </div>
         </section>
       ))}
 
       {/* Other Workshops Grid */}
-      <section className="py-24 bg-gradient-to-b from-muted/30 to-background">
+      <section className="pt-12 pb-24 bg-gradient-to-b from-muted/30 to-background">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="mx-auto grid max-w-2xl grid-cols-1 items-start gap-8 lg:max-w-none lg:grid-cols-3">
             {workshops.filter(w => !w.featured).map((workshop, index) => (
               <div key={index} className="bg-white rounded-xl overflow-hidden shadow-lg flex flex-col">
                 {workshop.image ? (
@@ -500,7 +504,7 @@ export default function WorkshopsPage() {
                       src={workshop.image}
                       alt={workshop.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 672px, 100vw"
                       className="object-cover"
                       style={workshop.imagePosition ? { objectPosition: workshop.imagePosition } : undefined}
                     />
