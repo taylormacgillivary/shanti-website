@@ -24,21 +24,25 @@ declare global {
 }
 
 
-interface WorkshopSession {
+type WorkshopSession = {
   location: string;
-  instructor: string;
+  instructor?: string;
   date: string;
   time: string;
-  enrollmentId: number;
-}
+} & (
+  | { enrollmentId: number; registrationUrl?: never }
+  | { registrationUrl: string; enrollmentId?: never }
+);
 
 interface Workshop {
+  id?: string;
   title: string;
   description: string;
   fullDescription?: string;
   location: string;
   dates: string[];
   image: string;
+  imageAlt?: string;
   instructor?: string;
   instructorBio?: string;
   duration?: string;
@@ -53,13 +57,68 @@ interface Workshop {
   hasMultipleOptions?: boolean;
   takeHome?: string;
   hideLocationBadge?: boolean;
+  donation?: {
+    description: string;
+    links: { href: string; label: string }[];
+  };
 }
 
 type WorkshopRegistration = Pick<Workshop, "title" | "dates" | "widgetId" | "registrationClosed" | "hasMultipleOptions"> & {
   enrollmentId?: number;
 };
 
+const aliceHouseTitle = "Gather & Give | Holiday Yoga for Alice House";
+
+function aliceHouseRegistrationUrl(enrollmentId: number, locationId: number, sessionInfo: string) {
+  const url = new URL("https://cart.mindbodyonline.com/sites/1889/cart/add_booking");
+  url.search = new URLSearchParams({
+    "item[class_schedule_id]": String(enrollmentId),
+    "item[info]": sessionInfo,
+    "item[mbo_id]": String(enrollmentId),
+    "item[mbo_location_id]": String(locationId),
+    "item[name]": `${aliceHouseTitle}.`,
+    "item[type]": "Enrollment",
+    theme: "modern",
+    widget_type: "enrollment",
+  }).toString();
+  return url.toString();
+}
+
 const workshops: Workshop[] = [
+  {
+    id: "holiday-yoga-for-alice-house",
+    title: aliceHouseTitle,
+    instructor: "Louise Angel",
+    description: "Take a pause in the holiday rush and join us for 75 minutes of Yinyasa and Yoga Nidra. We’ll begin with slow holds and breath-led movement, then settle into guided Yoga Nidra to give your body and mind time to rest.",
+    dropIn: "Bring your favourite restorative props, such as an eye pillow, a warm sweater, or cozy socks.",
+    donation: {
+      description: "Bring an item from Alice House’s essential items list or make a cash donation of any amount. Your donation supports safe housing and services for women and families affected by intimate partner violence.",
+      links: [
+        { href: "https://alicehouse.ca/donate/essential-items/", label: "View the essential items list" },
+        { href: "https://alicehouse.ca/donate/", label: "Learn more about Alice House" },
+      ],
+    },
+    location: "Dartmouth & Bedford",
+    dates: [],
+    image: "/images-in-use/teachers-used/Louise Angel.jpeg",
+    imageAlt: "Louise Angel practising yoga on the beach",
+    sessions: [
+      {
+        location: "Dartmouth",
+        date: "Friday, December 25, 2026",
+        time: "12:00–1:15 p.m.",
+        registrationUrl: aliceHouseRegistrationUrl(4307, 1, "Fri. Dec 25, 2026 12:00 pm"),
+      },
+      {
+        location: "Bedford",
+        date: "Saturday, December 26, 2026",
+        time: "11:00 a.m.–12:15 p.m.",
+        registrationUrl: aliceHouseRegistrationUrl(4308, 2, "Sat. Dec 26, 2026 11:00 am"),
+      },
+    ],
+    featured: true,
+    hideLocationBadge: true,
+  },
   {
     title: "Prenatal Yoga",
     description: "Prenatal Yoga is an incredible way to tune into your body in an intimate way as it undergoes a very challenging and magical transformation. Prenatal Yoga will help strengthen both the body and mind during your pregnancy and in preparation for labour while connecting you to a like-minded group. With everyone at a different stage of pregnancy, the community building aspect can be extremely valuable, while at the same time, building a closer connection to the little one in your belly!",
@@ -267,15 +326,15 @@ export default function WorkshopsPage() {
       />
 
       {/* Featured Workshop */}
-      {workshops.filter(w => w.featured).map((workshop, index) => (
-        <section key={index} className="py-24 bg-gradient-to-b from-background to-muted/30">
+      {workshops.filter(w => w.featured).map((workshop) => (
+        <section key={workshop.title} id={workshop.id} className="scroll-mt-24 py-24 bg-gradient-to-b from-background to-muted/30">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               {workshop.image ? (
                 <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
                   <Image
                     src={workshop.image}
-                    alt={workshop.title}
+                    alt={workshop.imageAlt ?? workshop.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover"
@@ -351,6 +410,20 @@ export default function WorkshopsPage() {
                   </div>
                 )}
 
+                {workshop.donation && (
+                  <div className="space-y-2 rounded-xl border border-sage-green/20 bg-sage-green/5 p-4">
+                    <h3 className="font-semibold">By donation</h3>
+                    <p className="text-sm text-muted-foreground">{workshop.donation.description}</p>
+                    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+                      {workshop.donation.links.map(({ href, label }) => (
+                        <li key={href}>
+                          <a href={href} className="underline underline-offset-4 hover:text-sage-green">{label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {workshop.sessions ? (
                   <ul className="grid gap-4 sm:grid-cols-2">
                     {workshop.sessions.map((session) => (
@@ -359,10 +432,20 @@ export default function WorkshopsPage() {
                           <h3 className="font-semibold">{session.location}</h3>
                           <p className="text-sm text-muted-foreground">{session.date}</p>
                           <p className="text-sm text-muted-foreground">{session.time}</p>
-                          <p className="text-sm text-muted-foreground">with {session.instructor}</p>
+                          {session.instructor && (
+                            <p className="text-sm text-muted-foreground">with {session.instructor}</p>
+                          )}
                         </div>
                         {isRegistrationClosed({ dates: [session.date] }) ? (
-                          <p className="text-sm text-muted-foreground">This series has started</p>
+                          <p className="text-sm text-muted-foreground">
+                            {session.registrationUrl ? "Registration has closed" : "This series has started"}
+                          </p>
+                        ) : session.registrationUrl ? (
+                          <Button asChild className="gradient-sage text-white hover:opacity-90">
+                            <a href={session.registrationUrl} target="_blank" rel="noopener noreferrer">
+                              Register for {session.location}
+                            </a>
+                          </Button>
                         ) : (
                           <Button
                             onClick={() => handleRegisterClick({
