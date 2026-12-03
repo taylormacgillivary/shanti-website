@@ -487,7 +487,7 @@ export default function WorkshopsPage() {
       {/* Other Workshops Grid */}
       <section className="pt-12 pb-24 bg-gradient-to-b from-muted/30 to-background">
         <div className="container mx-auto px-4">
-          <div className="mx-auto grid max-w-2xl grid-cols-1 items-start gap-8 lg:max-w-none lg:grid-cols-3">
+          <div className="mx-auto grid max-w-2xl grid-cols-1 items-stretch gap-8 lg:max-w-none lg:grid-cols-3">
             {workshops.filter(w => !w.featured).map((workshop, index) => (
               <div key={index} className="bg-white rounded-xl overflow-hidden shadow-lg flex flex-col">
                 {workshop.image ? (
