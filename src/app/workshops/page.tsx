@@ -26,9 +26,8 @@ declare global {
 
 type WorkshopSession = {
   location: string;
-  instructor?: string;
   date: string;
-  time: string;
+  time?: string;
 } & (
   | { enrollmentId: number; registrationUrl?: never }
   | { registrationUrl: string; enrollmentId?: never }
@@ -131,16 +130,12 @@ const workshops: Workshop[] = [
     sessions: [
       {
         location: "Bedford",
-        instructor: "Stephanie Morton, subbing for Prily MacPhee",
         date: "Starts Monday, January 4, 2027",
-        time: "Mondays, 6:00–7:00 pm",
         enrollmentId: 4306,
       },
       {
         location: "Dartmouth",
-        instructor: "Niki Smith",
         date: "Starts Thursday, January 7, 2027",
-        time: "Thursdays, 5:30–6:30 pm",
         enrollmentId: 4305,
       },
     ],
@@ -314,53 +309,39 @@ export default function WorkshopsPage() {
     setIsModalOpen(true);
   };
 
-  function renderWorkshopSessions(
-    workshop: Workshop,
-    sessions: WorkshopSession[],
-    LocationHeading: "h3" | "h4",
-  ) {
-    const columns = workshop.featured
-      ? "sm:grid-cols-2"
-      : "grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]";
+  function renderSessionRegistration(workshop: Workshop, session: WorkshopSession, className = "") {
+    if (isRegistrationClosed({ dates: [session.date] })) {
+      return (
+        <p className="text-sm text-muted-foreground">
+          {session.registrationUrl ? "Registration has closed" : `The ${session.location} series has started`}
+        </p>
+      );
+    }
+
+    const buttonClassName = `gradient-sage text-white hover:opacity-90 ${className}`;
+
+    if (session.registrationUrl) {
+      return (
+        <Button asChild className={buttonClassName}>
+          <a href={session.registrationUrl} target="_blank" rel="noopener noreferrer">
+            Register for {session.location}
+          </a>
+        </Button>
+      );
+    }
 
     return (
-      <ul className={`grid gap-4 ${columns}`}>
-        {sessions.map((session) => (
-          <li key={session.location} className="flex flex-col items-start gap-3 rounded-xl border border-sage-green/20 p-4">
-            <div className="flex-1 space-y-1">
-              <LocationHeading className="font-semibold">{session.location}</LocationHeading>
-              <p className="text-sm text-muted-foreground">{session.date}</p>
-              <p className="text-sm text-muted-foreground">{session.time}</p>
-              {session.instructor && (
-                <p className="text-sm text-muted-foreground">with {session.instructor}</p>
-              )}
-            </div>
-            {isRegistrationClosed({ dates: [session.date] }) ? (
-              <p className="text-sm text-muted-foreground">
-                {session.registrationUrl ? "Registration has closed" : "This series has started"}
-              </p>
-            ) : session.registrationUrl ? (
-              <Button asChild className="gradient-sage text-white hover:opacity-90">
-                <a href={session.registrationUrl} target="_blank" rel="noopener noreferrer">
-                  Register for {session.location}
-                </a>
-              </Button>
-            ) : (
-              <Button
-                onClick={() => handleRegisterClick({
-                  title: `${workshop.title} — ${session.location}`,
-                  dates: [session.date],
-                  widgetId: workshop.widgetId,
-                  enrollmentId: session.enrollmentId,
-                })}
-                className="gradient-sage text-white hover:opacity-90"
-              >
-                Register for {session.location}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
+      <Button
+        onClick={() => handleRegisterClick({
+          title: `${workshop.title} — ${session.location}`,
+          dates: [session.date],
+          widgetId: workshop.widgetId,
+          enrollmentId: session.enrollmentId,
+        })}
+        className={buttonClassName}
+      >
+        Register for {session.location}
+      </Button>
     );
   }
 
@@ -409,12 +390,12 @@ export default function WorkshopsPage() {
                 </div>
               )}
 
-              <div className="space-y-6 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-                <Badge variant="secondary" className="mb-4 bg-sage-green/10 text-sage-green border-sage-green/20">
+              <div className="space-y-6 lg:col-start-2 lg:row-start-1 lg:space-y-4 xl:space-y-6">
+                <Badge variant="secondary" className="mb-4 bg-sage-green/10 text-sage-green border-sage-green/20 lg:mb-2 xl:mb-4">
                   Featured Workshop
                 </Badge>
 
-                <h2 className="text-4xl font-bold">
+                <h2 className="text-4xl font-bold lg:text-3xl xl:text-4xl">
                   {workshop.title}
                 </h2>
 
@@ -422,7 +403,7 @@ export default function WorkshopsPage() {
                   <p className="text-sage-green text-xl font-medium">with {workshop.instructor}</p>
                 )}
 
-                <p className="text-xl text-muted-foreground leading-relaxed">
+                <p className="text-xl text-muted-foreground leading-relaxed lg:text-lg xl:text-xl">
                   {workshop.description}
                 </p>
 
@@ -435,16 +416,18 @@ export default function WorkshopsPage() {
                   </button>
                 )}
 
-                <div className="space-y-2">
-                  {workshop.dates.map((date, i) => (
-                    <div key={i} className="text-muted-foreground" dangerouslySetInnerHTML={{ __html: date }} />
-                  ))}
-                  {workshop.duration && (
-                    <div className="font-medium text-sage-green">
-                      {workshop.duration}
-                    </div>
-                  )}
-                </div>
+                {(workshop.dates.length > 0 || workshop.duration) && (
+                  <div className="space-y-2">
+                    {workshop.dates.map((date, i) => (
+                      <div key={i} className="text-muted-foreground" dangerouslySetInnerHTML={{ __html: date }} />
+                    ))}
+                    {workshop.duration && (
+                      <div className="font-medium text-sage-green">
+                        {workshop.duration}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {workshop.dropIn && (
                   <div className="text-sm text-muted-foreground italic">
@@ -458,20 +441,6 @@ export default function WorkshopsPage() {
                   </div>
                 )}
 
-                {workshop.donation && (
-                  <div className="space-y-2 rounded-xl border border-sage-green/20 bg-sage-green/5 p-4">
-                    <h3 className="font-semibold">By donation</h3>
-                    <p className="text-sm text-muted-foreground">{workshop.donation.description}</p>
-                    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-                      {workshop.donation.links.map(({ href, label }) => (
-                        <li key={href}>
-                          <a href={href} className="underline underline-offset-4 hover:text-sage-green">{label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
                 {!workshop.sessions && (
                   <Button
                     onClick={() => handleRegisterClick(workshop)}
@@ -482,10 +451,33 @@ export default function WorkshopsPage() {
                 )}
               </div>
 
-              {workshop.sessions && (
-                <div className="lg:col-start-1 lg:row-start-2">
-                  {renderWorkshopSessions(workshop, workshop.sessions, "h3")}
+              {workshop.donation && (
+                <div className="space-y-2 rounded-xl border border-sage-green/20 bg-sage-green/5 p-4 lg:col-start-2 lg:row-start-2">
+                  <h3 className="font-semibold">By donation</h3>
+                  <p className="text-sm text-muted-foreground">{workshop.donation.description}</p>
+                  <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+                    {workshop.donation.links.map(({ href, label }) => (
+                      <li key={href}>
+                        <a href={href} className="underline underline-offset-4 hover:text-sage-green">{label}</a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
+              )}
+
+              {workshop.sessions && (
+                <ul className="grid gap-4 sm:grid-cols-2 lg:col-start-1 lg:row-start-2">
+                  {workshop.sessions.map((session) => (
+                    <li key={session.location} className="flex flex-col items-start gap-3 rounded-xl border border-sage-green/20 p-4">
+                      <div className="flex-1 space-y-1">
+                        <h3 className="font-semibold">{session.location}</h3>
+                        <p className="text-sm text-muted-foreground">{session.date}</p>
+                        {session.time && <p className="text-sm text-muted-foreground">{session.time}</p>}
+                      </div>
+                      {renderSessionRegistration(workshop, session)}
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>
@@ -577,7 +569,20 @@ export default function WorkshopsPage() {
                   )}
                   <div className="mt-auto pt-2">
                     {workshop.sessions ? (
-                      renderWorkshopSessions(workshop, workshop.sessions, "h4")
+                      <div className="space-y-2">
+                        {workshop.sessions.some(({ date }) => !isRegistrationClosed({ dates: [date] })) && (
+                          <p className="text-sm text-muted-foreground">
+                            Click the registration buttons for date and time information.
+                          </p>
+                        )}
+                        <ul className="grid grid-cols-2 gap-2">
+                          {workshop.sessions.map((session) => (
+                            <li key={session.location}>
+                              {renderSessionRegistration(workshop, session, "h-full min-h-9 w-full whitespace-normal px-1 text-center leading-tight")}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ) : (
                       <Button
                         onClick={() => handleRegisterClick(workshop)}
