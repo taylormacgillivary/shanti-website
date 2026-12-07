@@ -47,7 +47,7 @@ export default function BoxingDaySalePage() {
             </p>
             <h1>Boxing Day <em>Sale</em></h1>
             <p className={styles.offer}>{discount}% off all 10-class passes</p>
-            <p className={styles.heroCopy}>Make time for yoga and Pilates in the new year, wherever you practise with Shanti.</p>
+            <p className={styles.heroCopy}>Make time for yoga and Pilates in the new year, wherever you practice with Shanti.</p>
             <a className={styles.button} href="#offers">
               Explore the passes <ArrowDown size={17} aria-hidden="true" />
             </a>
