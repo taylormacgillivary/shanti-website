@@ -1,0 +1,323 @@
+.page {
+  --ink: #20362d;
+  --green: #405d3b;
+  --cream: #fffefa;
+  --sage: #e9efdf;
+  --line: #d4dfce;
+  --berry: #8b4049;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.wrap {
+  width: min(1120px, calc(100% - 6rem));
+  margin-inline: auto;
+}
+
+.page :is(h1, h2, h3) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.hero {
+  background: var(--sage);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.saleDate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  color: var(--green);
+  font-size: .76rem;
+  font-weight: 650;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.dateDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--berry);
+}
+
+.intro h1 {
+  margin: 1.1rem 0 1.2rem;
+  font-size: clamp(3.9rem, 7.1vw, 7rem);
+  line-height: .94;
+  text-wrap: initial;
+}
+
+.intro em {
+  display: block;
+  color: var(--berry);
+}
+
+.offer {
+  margin-bottom: .45rem;
+  font-size: clamp(1.14rem, 2vw, 1.44rem);
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.heroCopy, .help p {
+  color: var(--green);
+  line-height: 1.6;
+}
+
+.heroCopy {
+  max-width: 36ch;
+  margin-bottom: 1.55rem;
+}
+
+.heroImage {
+  border: 1px solid #aab9a1;
+  border-radius: 34px;
+  padding: .55rem;
+  background: #f7f8ef;
+  box-shadow: 0 15px 32px -25px #20362d90;
+}
+
+.heroImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.34;
+  object-fit: cover;
+  object-position: 35% 50%;
+  border-radius: 25px;
+}
+
+.button, .checkout :global(.healcode-pricing-option-text-link), .helpLinks a, .promo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: .68rem 1.12rem;
+  background: var(--ink);
+  color: white;
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.page :is(a, button):focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 4px;
+}
+
+.button:hover, .checkout :global(.healcode-pricing-option-text-link):hover, .helpLinks a:hover {
+  background: var(--green);
+}
+
+.offers {
+  padding-block: clamp(3rem, 6vw, 5rem) 2.7rem;
+  scroll-margin-top: 4.85rem;
+}
+
+.offersHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.3rem;
+  margin-bottom: 1.4rem;
+}
+
+.offersHeading h2 {
+  font-size: clamp(2.65rem, 5vw, 4.2rem);
+}
+
+.promo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .66rem .7rem .66rem .95rem;
+  border: 1px solid #ecd6d1;
+  border-radius: 16px;
+  background: #f9eeea;
+  color: #70323b;
+}
+
+.promoLabel {
+  margin-bottom: .1rem;
+  font-size: .75rem;
+}
+
+.promo code {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: .07em;
+  user-select: all;
+}
+
+.promo button {
+  padding-inline: .85rem;
+  border-color: #c79095;
+  background: transparent;
+  color: #70323b;
+  font-size: .82rem;
+}
+
+.promo button:hover {
+  background: #f0dcd7;
+}
+
+.copyError {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  padding: .35rem .7rem;
+  border-radius: 0 0 8px 8px;
+  background: #f9eeea;
+  font-size: .8rem;
+}
+
+.passGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pass {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1.35rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #f2f5ec;
+}
+
+.pass:nth-child(2) {
+  background: #faf8f0;
+  border-color: #e7dfcd;
+}
+
+.pass h3 {
+  margin-bottom: .8rem;
+  font-size: clamp(1.55rem, 2.8vw, 2.45rem);
+  text-wrap: initial;
+}
+
+.prices {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  margin-bottom: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prices strong {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 620;
+  letter-spacing: -.055em;
+}
+
+.originalPrice {
+  color: var(--green);
+}
+
+.checkout {
+  margin-top: auto;
+  min-height: 46px;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 1rem 2rem;
+  align-items: baseline;
+  margin-top: 1.5rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+
+.benefits h2 {
+  font-size: 1.38rem;
+}
+
+.benefits ul, .helpLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem 1.35rem;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--green);
+  font-size: .92rem;
+}
+
+.benefits svg {
+  flex: none;
+}
+
+.help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.help h2 {
+  margin-bottom: .35rem;
+  font-size: 1.85rem;
+}
+
+.helpLinks {
+  gap: .5rem;
+}
+
+.helpLinks a:last-child {
+  border-color: #8b9d85;
+  background: transparent;
+  color: var(--ink);
+}
+
+.helpLinks a:last-child:hover {
+  background: var(--sage);
+}
+
+@media (max-width: 920px) {
+  .wrap { width: calc(100% - 3rem); }
+  .heroInner { gap: 1.75rem; }
+  .benefits { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .wrap { width: calc(100% - 2.25rem); }
+  .heroInner { grid-template-columns: 1fr; padding-block: 2.5rem 1.65rem; }
+  .intro h1 { font-size: clamp(3.4rem, 10.5vw, 5.8rem); }
+  .intro em { display: inline; }
+  .heroImage { border-radius: 24px; padding: .38rem; }
+  .heroImage img { aspect-ratio: 1.53; border-radius: 18px; }
+  .offersHeading, .help { flex-direction: column; align-items: start; }
+  .passGrid { grid-template-columns: 1fr; gap: .7rem; }
+  .benefits ul { display: grid; }
+}
