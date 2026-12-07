@@ -258,6 +258,13 @@ const teachers = [
     image: "/images-in-use/teachers-used/lindsey-morgan.jpg",
     objectPosition: "object-[50%_40%]",
     bio: "Lindsey is a Certified Personal Trainer, Reformer and Mat Pilates Instructor with a lifelong passion for movement, sport, and wellness.\n\nExpect a slow but spicy burn, with a focus on mindful movement, proper alignment, breathwork, and controlled strength.\n\nHer goal is to make movement something you look forward to, creating an empowering environment where you can honour your body, challenge yourself beyond your comfort zone, and leave every class feeling stronger, both mentally and physically."
+  },
+  {
+    name: "Christine Guzzwell",
+    title: "Teacher",
+    image: "/images-in-use/teachers-used/christine-guzzwell.jpg",
+    objectPosition: "object-bottom",
+    bio: "I am a passionate yoga student and instructor with 6 years of teaching experience. I love teaching dynamic flows, grounding hatha practices and calming yin yoga sequences. Alongside my yoga teacher training I also enjoy teaching yoga fusion and fitness classes! In my classes you can always expect to feel safe, calm, strong and encouraged. We are all here to move and breathe together. I can't wait to practice alongside you 🙏🏻"
   }
 ];
 
