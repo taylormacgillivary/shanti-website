@@ -34,6 +34,7 @@ const corporatePartners = [
   "Burchell Wickwire Bryson LLP",
   "Canada Post",
   "Canadian Blood Services",
+  "Canadian Dental Hygienists Association (CDHA)",
   "CarbonCure Technologies",
   "Casino NS",
   "CIBC",
