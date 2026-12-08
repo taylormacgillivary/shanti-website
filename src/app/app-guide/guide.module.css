@@ -1,0 +1,120 @@
+.page, .hero {
+  --ink: #20362d;
+  --green: #405d3b;
+  --line: #d4dfce;
+  --sage: #e9efdf;
+  color: var(--ink);
+}
+.page { background: #fffefa; }
+.page h2, .page h3, .heroTitle {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+.hero { overflow: hidden; background: var(--sage); scroll-margin-top: 7.5rem; }
+.heroInner, .tour, .additionalFeatures, .help {
+  width: min(1120px, calc(100% - 6rem));
+  margin-inline: auto;
+}
+.heroInner { display: grid; grid-template-columns: 1fr .92fr; align-items: center; gap: 2rem; min-height: 570px; }
+.intro { position: relative; z-index: 1; padding-block: 4rem; }
+.eyebrow, .stepCount {
+  font-size: .82rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--green);
+}
+.heroTitle { margin: 1rem 0 1.2rem; font-size: clamp(3.1rem, 5.9vw, 5.65rem); line-height: .99; }
+.intro em { color: var(--green); }
+.lead, .copy, .help p { font-size: 1.06rem; line-height: 1.65; max-width: 43ch; }
+.stores, .controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.stores { margin: 1.8rem 0 1.05rem; }
+.stores a, .controls button, .help a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px;
+  border-radius: 999px; padding: .75rem 1.15rem; font-size: .94rem; font-weight: 600;
+  line-height: 1.2; text-decoration: none; background: var(--ink); color: white;
+}
+.stores a:nth-child(2) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #768978; }
+.stores svg { width: 17px; height: 17px; }
+.tourLink { display: inline-block; padding-block: .45rem; font-weight: 550; text-decoration: underline; text-underline-offset: .28em; }
+.inlineLink { color: var(--green); text-decoration: underline; text-underline-offset: .18em; }
+.page :is(a,button):focus-visible, .hero a:focus-visible { outline: 3px solid #a35e20; outline-offset: 4px; }
+.page button { cursor: pointer; }
+.stores a:hover, .controls button:hover, .help a:hover { filter: brightness(.86); }
+.heroArt { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; max-width: 516px; justify-self: center; }
+.orbit { position: absolute; inset: 9% -8% 0 4%; border-radius: 50%; background: #d3e0c5; }
+.photoPhone, .schedulePhone, .tourPhone {
+  position: relative; box-sizing: border-box; padding: 4px; border: 2px solid #545a52;
+  background: #202420; border-radius: 13% / 6%;
+  box-shadow: 0 20px 36px -19px #1b2b24a8, inset 0 0 0 1px #8e948d;
+}
+.photoPhone img, .schedulePhone img, .tourPhone img {
+  display: block; width: 100%; height: auto; border-radius: 11.3% / 5.2%;
+}
+.photoPhone, .schedulePhone { position: absolute; width: 41.5%; }
+.photoPhone { top: 4%; left: 10%; transform: rotate(-10deg); }
+.schedulePhone { top: 15%; left: 46%; transform: rotate(8deg); }
+.tour { padding: 4.8rem 0 3.5rem; scroll-margin-top: 7.5rem; }
+.signInNote {
+  margin-bottom: 2rem; padding: 1rem 1.2rem; border-left: 4px solid var(--green);
+  border-radius: 0 12px 12px 0; background: var(--sage); font-size: 1rem; line-height: 1.55;
+}
+.signInNote p + p { margin-top: .2rem; }
+.tourHeader h2 { margin: .5rem 0 1.5rem; font-size: clamp(2.5rem, 4vw, 3.8rem); line-height: 1.1; }
+.stepNav { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.25rem; gap: .5rem; }
+.stepNav button {
+  display: flex; align-items: center; justify-content: center; gap: .55rem; font-weight: 550; font-size: .96rem;
+  padding: .6rem .8rem; min-height: 46px; border: 1px solid var(--line); border-radius: 10px;
+}
+.stepNav span { font-variant-numeric: tabular-nums; color: var(--green); }
+.stepNav button:hover { background: var(--sage); }
+.stepNav button[aria-pressed="true"] { background: var(--ink); color: white; border-color: var(--ink); }
+.stepNav button[aria-pressed="true"] span { color: #d8eac8; }
+.spread { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; }
+.instructions { padding: clamp(2rem, 4.6vw, 4.4rem); align-self: center; }
+.instructions h3 { font-size: clamp(2.3rem, 3.6vw, 3.5rem); line-height: 1.04; margin: .8rem 0 1rem; }
+.controls { margin-top: 1.6rem; }
+.controls button:not(:last-child) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.figure { display: grid; justify-items: center; gap: 1rem; padding: 2.2rem 1rem 1.55rem; background: #e9eee5; align-content: center; }
+.tourPhone { width: min(245px, 100%); }
+.figure figcaption { font-size: .88rem; color: #435443; text-align: center; }
+.highlight { position: absolute; border: 2px solid #204828; border-radius: 7px; box-shadow: 0 0 0 2px white, 0 0 0 4px #204828; pointer-events: none; }
+.location { inset: 6% 66% 90.8% 3.5%; }
+.book { inset: 83.7% 4% 11.7%; }
+.profile { inset: 90.9% 21% 3.8% 61.4%; }
+.passes { inset: 35.8% 40% 60% 40%; }
+.workshops { inset: 13% 52% 82.5% 21%; }
+.additionalFeatures { margin-bottom: 2.75rem; scroll-margin-top: 7.5rem; }
+.additionalFeatures h2 { font-size: clamp(2rem, 3.4vw, 3rem); margin-bottom: .9rem; }
+.featureGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.feature {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line); border-radius: 16px; background: var(--sage);
+  line-height: 1.65; scroll-margin-top: 7.5rem;
+}
+.feature h3 { font-size: 1.55rem; line-height: 1.2; margin-bottom: .65rem; }
+.feature ol { list-style: decimal; padding-left: 1.4rem; }
+.feature li + li { margin-top: .3rem; }
+.feature p + p { margin-top: .7rem; }
+.help { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 0 0 4rem; }
+.help h2 { font-size: 2rem; margin-bottom: .3rem; }
+.help p { max-width: 60ch; }
+.help a { flex: none; }
+@media (max-width: 800px) {
+  .heroInner, .tour, .additionalFeatures, .help { width: calc(100% - 3rem); }
+  .heroInner { min-height: 430px; gap: .5rem; }
+  .stepNav { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 650px) {
+  .heroInner, .tour, .additionalFeatures, .help { width: calc(100% - 2.25rem); }
+  .heroInner, .spread, .featureGrid { grid-template-columns: 1fr; }
+  .intro { padding: 2.5rem 0 .3rem; }
+  .heroTitle { font-size: clamp(3rem, 10vw, 4.15rem); }
+  .heroArt { width: min(82%, 330px); margin-bottom: 1.6rem; }
+  .stores { margin-top: 1.3rem; }
+  .tour { padding: 3rem 0 2rem; }
+  .stepNav button { justify-content: flex-start; font-size: .9rem; }
+  .instructions { padding: 1.65rem 1.3rem; }
+  .controls { margin-top: 1rem; }
+  .figure { padding: 1.5rem 1rem 1rem; }
+  .tourPhone { width: min(250px, 90%); }
+  .help { align-items: flex-start; flex-direction: column; gap: 1rem; padding-bottom: 3rem; }
+}
