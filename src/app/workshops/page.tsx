@@ -165,7 +165,7 @@ const workshops: Workshop[] = [
     ],
     cost: "$90 + tax",
     discount: "$90 + tax",
-    image: "/images-in-use/pressed-flowers-2.jpg",
+    image: "/images-in-use/sasha-sheppard-pressed-flowers.jpg",
     widgetId: "6811247685be",
   },
 ];
