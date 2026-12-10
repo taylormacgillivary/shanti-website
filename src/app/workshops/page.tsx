@@ -156,7 +156,7 @@ const workshops: Workshop[] = [
   {
     title: "“The Gift of Flowers” Art Meditation: Pressed Flowers Workshop",
     instructor: "Sasha Sheppard",
-    description: "Join artist Sasha Sheppard for a two-hour introduction to Oshibana, the Japanese art of creating pictures with pressed flowers. We’ll begin with a short guided meditation, then arrange pressed flowers and leaves to create a framed piece of botanical art to take home. All materials are provided and no art experience is needed.",
+    description: "Join Sasha Sheppard with Louise Angel for a guided meditation followed by a hands-on introduction to traditional flower pressing and botanical collage. Create and frame your own floral artwork with gentle guidance and all materials provided—no experience needed.",
     fullDescription: "All materials are provided, including fresh and hand-pressed local flowers, watercolour paper, a brush, glue, and a frame. Sasha will offer gentle guidance as you create your own framed botanical artwork to take home.",
     location: "Bedford",
     dates: [
