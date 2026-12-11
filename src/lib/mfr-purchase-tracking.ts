@@ -1,14 +1,33 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
+interface Course {
+  key: string;
+  siteId: string;
+  productIds: readonly string[];
+  audienceName: string;
+  registeredTag: string;
+  lastPurchaseDay: string;
+  firstPurchaseDay?: string;
+}
+
 export const MFR_COURSE = {
+  key: "mfr",
   siteId: "11233",
   productIds: ["1283", "1344", "1285"], // Deposit, early-bird full payment, regular full payment.
   audienceName: "Shanti Yoga All Emails",
   registeredTag: "MFR YTT 2027 - Registered",
   lastPurchaseDay: "2027-01-31",
-} as const;
+} as const satisfies Course;
 
-const registrationProductIds = new Set<string>(MFR_COURSE.productIds);
+export const PRANAYAMA_COURSE = {
+  key: "pranayama",
+  siteId: MFR_COURSE.siteId,
+  productIds: ["1580", "1582"], // Deposit and full tuition. The post-deposit balance is separate.
+  audienceName: MFR_COURSE.audienceName,
+  registeredTag: "Pranayama YTT 2027 - Registered",
+  firstPurchaseDay: "2026-08-27", // The website switched to the February 2027 intake on this date.
+  lastPurchaseDay: "2027-02-28",
+} as const satisfies Course;
 
 export interface TrackingConfig {
   mindbodyKey: string;
@@ -17,11 +36,12 @@ export interface TrackingConfig {
   mailchimpServer: string;
   audienceId: string;
   firstPurchaseDay: string;
+  course?: Course;
 }
 
 export class TrackingError extends Error {
   constructor(public readonly stage: string, public readonly status?: number) {
-    super(`MFR purchase tracking: ${stage}${status ? ` (${status})` : ""}`);
+    super(`Course purchase tracking: ${stage}${status ? ` (${status})` : ""}`);
   }
 }
 
@@ -31,17 +51,20 @@ export function validDay(value: string): boolean {
     && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
 }
 
-export function getTrackingConfig(env: Record<string, string | undefined> = process.env): TrackingConfig {
+export function getTrackingConfig(
+  env: Record<string, string | undefined> = process.env,
+  course: Course = MFR_COURSE,
+): TrackingConfig {
   const required = (name: string) => {
     const value = env[name]?.trim();
     if (!value) throw new TrackingError(`missing_${name}`);
     return value;
   };
-  if (required("MINDBODY_SITE_ID") !== MFR_COURSE.siteId) {
+  if (required("MINDBODY_SITE_ID") !== course.siteId) {
     throw new TrackingError("wrong_mindbody_site");
   }
-  const firstPurchaseDay = required("MFR_PURCHASES_SINCE");
-  if (!validDay(firstPurchaseDay) || firstPurchaseDay > MFR_COURSE.lastPurchaseDay) {
+  const firstPurchaseDay = course.firstPurchaseDay ?? required("MFR_PURCHASES_SINCE");
+  if (!validDay(firstPurchaseDay) || firstPurchaseDay > course.lastPurchaseDay) {
     throw new TrackingError("invalid_purchase_start_day");
   }
   const mailchimpServer = required("MAILCHIMP_SERVER_PREFIX");
@@ -55,6 +78,7 @@ export function getTrackingConfig(env: Record<string, string | undefined> = proc
     mailchimpServer,
     audienceId,
     firstPurchaseDay,
+    course,
   };
 }
 
@@ -94,7 +118,7 @@ interface Receipt {
 
 function inCourseWindow(date: string, config: TrackingConfig): boolean {
   const day = saleDay(date);
-  return day >= config.firstPurchaseDay && day <= MFR_COURSE.lastPurchaseDay;
+  return day >= config.firstPurchaseDay && day <= (config.course ?? MFR_COURSE).lastPurchaseDay;
 }
 
 function clientId(value: unknown): string | undefined {
@@ -118,7 +142,8 @@ export function receiptFromWebhook(payload: unknown, config: TrackingConfig): Re
   if (event.eventId !== "clientSale.created") return null;
   if (event.eventSchemaVersion !== 1) throw new TrackingError("unsupported_event_schema");
   const data = record(event.eventData);
-  if (String(data.siteId) !== MFR_COURSE.siteId) return null;
+  const course: Course = config.course ?? MFR_COURSE;
+  if (String(data.siteId) !== course.siteId) return null;
   if (typeof data.saleDateTime !== "string" || !Array.isArray(data.items)) {
     throw new TrackingError("invalid_sale_payload");
   }
@@ -128,7 +153,7 @@ export function receiptFromWebhook(payload: unknown, config: TrackingConfig): Re
   const recipients = new Set<string>();
   for (const value of data.items) {
     const item = record(value);
-    if (!registrationProductIds.has(String(item.itemId)) || item.type !== "Service") continue;
+    if (!course.productIds.includes(String(item.itemId)) || item.type !== "Service") continue;
     if (!positiveQuantity(item.quantity) || typeof item.amountPaid !== "number" || !Number.isFinite(item.amountPaid) || item.amountPaid < 0) continue;
     // The recipient can differ from the purchaser, e.g. a gift or staff purchase.
     const recipient = clientId(item.recipientClientId) ?? clientId(data.purchasingClientId);
@@ -140,6 +165,7 @@ export function receiptFromWebhook(payload: unknown, config: TrackingConfig): Re
 
 export function receiptFromSale(payload: unknown, config: TrackingConfig): Receipt | null {
   const sale = record(payload);
+  const course: Course = config.course ?? MFR_COURSE;
   if (typeof sale.SaleDateTime !== "string" || !Array.isArray(sale.PurchasedItems)) {
     throw new TrackingError("invalid_sale_record");
   }
@@ -149,7 +175,7 @@ export function receiptFromSale(payload: unknown, config: TrackingConfig): Recei
   const recipients = new Set<string>();
   for (const value of sale.PurchasedItems) {
     const item = record(value);
-    if (!registrationProductIds.has(String(item.Id)) || item.IsService !== true || item.Returned === true) continue;
+    if (!course.productIds.includes(String(item.Id)) || item.IsService !== true || item.Returned === true) continue;
     if (!positiveQuantity(item.Quantity) || typeof item.TotalAmount !== "number" || !Number.isFinite(item.TotalAmount) || item.TotalAmount < 0) continue;
     const recipient = clientId(item.RecipientClientId) ?? clientId(sale.RecipientClientId) ?? clientId(sale.ClientId);
     if (!recipient) throw new TrackingError("missing_recipient");
@@ -174,12 +200,14 @@ export interface SyncSummary {
 /** Only the tag endpoint is written. Subscription status, launch tags and flows are never changed. */
 export class PurchaseTracker {
   private audienceVerified = false;
+  private readonly course: Course;
   private readonly deadline: number;
   constructor(
     private readonly config: TrackingConfig,
     private readonly fetcher: Fetch = fetch,
     options: { timeoutMs?: number } = {},
   ) {
+    this.course = config.course ?? MFR_COURSE;
     this.deadline = Date.now() + (options.timeoutMs ?? 240_000);
   }
 
@@ -204,7 +232,7 @@ export class PurchaseTracker {
     return this.request("mindbody_read", `https://api.mindbodyonline.com/public/v6${path}`, {
       headers: {
         "Api-Key": this.config.mindbodyKey,
-        SiteId: MFR_COURSE.siteId,
+        SiteId: this.course.siteId,
         "User-Agent": this.config.sourceName,
       },
     });
@@ -223,7 +251,7 @@ export class PurchaseTracker {
   private async verifyAudience(): Promise<void> {
     if (this.audienceVerified) return;
     const audience = record(await this.mailchimp(`/lists/${this.config.audienceId}?fields=id,name`));
-    if (audience.name !== MFR_COURSE.audienceName || audience.id !== this.config.audienceId) {
+    if (audience.name !== this.course.audienceName || audience.id !== this.config.audienceId) {
       throw new TrackingError("wrong_mailchimp_audience");
     }
     this.audienceVerified = true;
@@ -243,12 +271,12 @@ export class PurchaseTracker {
     if (!member) return { clientId: id, status: "not_in_audience" };
     const tags = record(member).tags;
     if (!Array.isArray(tags)) throw new TrackingError("invalid_mailchimp_member");
-    if (tags.some(tag => record(tag).name === MFR_COURSE.registeredTag)) {
+    if (tags.some(tag => record(tag).name === this.course.registeredTag)) {
       return { clientId: id, status: "already_tagged" };
     }
     if (dryRun) return { clientId: id, status: "would_tag" };
     await this.mailchimp(`${path}/tags`, {
-      method: "POST", body: JSON.stringify({ tags: [{ name: MFR_COURSE.registeredTag, status: "active" }] }),
+      method: "POST", body: JSON.stringify({ tags: [{ name: this.course.registeredTag, status: "active" }] }),
     });
     return { clientId: id, status: "tagged" };
   }
@@ -266,12 +294,12 @@ export class PurchaseTracker {
           summary[result.status]++;
         } else {
           summary.needs_review++;
-          console.warn("mfr_purchase_review", { clientId: id, reason: result.status });
+          console.warn(`${this.course.key}_purchase_review`, { clientId: id, reason: result.status });
         }
       } catch (error) {
         summary.failed++;
         // Log references and failure stages, never email addresses, payloads or API responses.
-        console.error("mfr_purchase_failed", { clientId: id, stage: error instanceof TrackingError ? error.stage : "unexpected" });
+        console.error(`${this.course.key}_purchase_failed`, { clientId: id, stage: error instanceof TrackingError ? error.stage : "unexpected" });
       }
     }
     return summary;
@@ -280,7 +308,7 @@ export class PurchaseTracker {
   async reconcile(dryRun = false, now = new Date()): Promise<SyncSummary> {
     await this.verifyAudience();
     const today = saleDay(now.toISOString());
-    const lastDay = today < MFR_COURSE.lastPurchaseDay ? today : MFR_COURSE.lastPurchaseDay;
+    const lastDay = today < this.course.lastPurchaseDay ? today : this.course.lastPurchaseDay;
     const receipts: Receipt[] = [];
     if (lastDay < this.config.firstPurchaseDay) return this.syncReceipts([], dryRun);
     let offset = 0;

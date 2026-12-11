@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { test } from "node:test";
 import {
-  getTrackingConfig, MFR_COURSE, PurchaseTracker, receiptFromSale, receiptFromWebhook,
+  getTrackingConfig, MFR_COURSE, PRANAYAMA_COURSE, PurchaseTracker, receiptFromSale, receiptFromWebhook,
   saleDay, validDay, validWebhookSignature, type TrackingConfig,
 } from "../src/lib/mfr-purchase-tracking";
 import { POST, HEAD } from "../src/app/api/mindbody/purchases/route";
 import { GET as reconcileRoute } from "../src/app/api/cron/mfr-purchases/route";
+import { GET as reconcilePranayama } from "../src/app/api/cron/pranayama-purchases/route";
 
 const config: TrackingConfig = {
   mindbodyKey: "test-mb", sourceName: "test", mailchimpKey: "test-mc",
@@ -29,10 +30,11 @@ const json = (value: unknown, status = 200) => Response.json(value, { status });
 
 function mockService(options: {
   status?: string; tags?: string[]; email?: string; missingMember?: boolean; missingClient?: boolean;
-  audienceName?: string; failTag?: boolean; pages?: unknown[][];
+  audienceName?: string; failTag?: boolean; pages?: unknown[][]; clientEmails?: Record<string, string>;
 } = {}) {
   const calls: { url: URL; method: string; body?: unknown; headers: Headers }[] = [];
   const tagged = new Set(options.tags ?? []);
+  const memberTags = new Map<string, Set<string>>();
   const fetcher: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
     const method = init?.method || "GET";
@@ -42,7 +44,8 @@ function mockService(options: {
       return json({ id: "audience", name: options.audienceName ?? MFR_COURSE.audienceName });
     }
     if (url.pathname.endsWith("/client/clients")) {
-      return json({ Clients: options.missingClient ? [] : [{ Id: url.searchParams.get("ClientIds"), Email: options.email ?? " Student@Example.com " }] });
+      const id = url.searchParams.get("ClientIds") ?? "";
+      return json({ Clients: options.missingClient ? [] : [{ Id: id, Email: options.clientEmails?.[id] ?? options.email ?? " Student@Example.com " }] });
     }
     if (url.pathname.endsWith("/sale/sales")) {
       const pages = options.pages ?? [[sale()]];
@@ -51,13 +54,19 @@ function mockService(options: {
       const page = pages.find(p => { const isPage = count === offset; count += p.length; return isPage; }) ?? [];
       return json({ Sales: page, PaginationResponse: { TotalResults: pages.flat().length } });
     }
-    if (url.pathname.endsWith("/tags") && method === "POST") {
-      if (options.failTag) return json({ detail: "private vendor response" }, 429);
-      for (const tag of body.tags) tagged.add(tag.name);
-      return new Response(null, { status: 204 });
-    }
     if (url.pathname.includes("/members/")) {
-      return options.missingMember ? json({}, 404) : json({ status: options.status ?? "subscribed", tags: [...tagged].map(name => ({ name })) });
+      const path = url.pathname.replace(/\/tags$/, "");
+      const tags = memberTags.get(path) ?? new Set(options.tags ?? []);
+      memberTags.set(path, tags);
+      if (url.pathname.endsWith("/tags") && method === "POST") {
+        if (options.failTag) return json({ detail: "private vendor response" }, 429);
+        for (const tag of body.tags) {
+          tags.add(tag.name);
+          tagged.add(tag.name);
+        }
+        return new Response(null, { status: 204 });
+      }
+      return options.missingMember ? json({}, 404) : json({ status: options.status ?? "subscribed", tags: [...tags].map(name => ({ name })) });
     }
     throw new Error(`Unexpected test request: ${url.pathname}`);
   };
@@ -241,6 +250,7 @@ async function withRouteEnvironment(run: () => Promise<void>) {
     MINDBODY_SITE_ID: "11233", MINDBODY_API_KEY: "test-mb", MAILCHIMP_API_KEY: "test-mc",
     MAILCHIMP_SERVER_PREFIX: "us18", MAILCHIMP_NEWSLETTER_AUDIENCE_ID: "audience",
     MFR_PURCHASES_SINCE: "2026-09-01", MFR_PURCHASE_TRACKING_ENABLED: "true",
+    PRANAYAMA_PURCHASE_TRACKING_ENABLED: "false",
     MINDBODY_WEBHOOK_SIGNATURE_KEY: "secret", CRON_SECRET: "cron-secret",
   };
   const previous = Object.fromEntries(Object.keys(values).map(key => [key, process.env[key]]));
@@ -328,5 +338,50 @@ test("feature flag prevents signed webhook and authenticated cron from writing",
       assert.equal((await reconcileRoute(new Request("https://example.test/api/cron/mfr-purchases", { headers: { authorization: "Bearer cron-secret" } }))).status, 503);
       assert.equal(mock.calls.length, 0);
     } finally { globalThis.fetch = previous; }
+  });
+});
+
+test("the shared webhook applies the appropriate course tags to a mixed receipt", async () => {
+  await withRouteEnvironment(async () => {
+    process.env.PRANAYAMA_PURCHASE_TRACKING_ENABLED = "true";
+    const previous = globalThis.fetch;
+    const mock = mockService();
+    globalThis.fetch = mock.fetcher;
+    try {
+      const event = webhook({ items: [
+        { itemId: 1283, type: "Service", quantity: 1, amountPaid: 150, recipientClientId: "mfr-student" },
+        { itemId: 1580, type: "Service", quantity: 1, amountPaid: 150, recipientClientId: "pranayama-student" },
+      ] });
+      assert.equal((await POST(signedRequest(event))).status, 200);
+      assert.deepEqual(mock.tagged, new Set([MFR_COURSE.registeredTag, PRANAYAMA_COURSE.registeredTag]));
+      assert.equal((await POST(signedRequest(event))).status, 200);
+      assert.equal(mock.calls.filter(call => call.method === "POST").length, 2);
+    } finally { globalThis.fetch = previous; }
+  });
+});
+
+test("Pranayama reconciliation picks up the deposit and full tuition and ignores balance and older receipts", async () => {
+  const items = (id: number, recipient: string) => [{ Id: id, IsService: true, Quantity: 1, TotalAmount: 100, RecipientClientId: recipient }];
+  const mock = mockService({ clientEmails: { deposit: "deposit@example.com", full: "full@example.com" }, pages: [[
+    sale({ PurchasedItems: items(1580, "deposit") }),
+    sale({ PurchasedItems: items(1582, "full") }),
+    sale({ PurchasedItems: items(1581, "balance") }),
+    sale({ SaleDateTime: "2026-03-01T12:00:00", PurchasedItems: items(1580, "previous-intake") }),
+    sale(),
+  ]] });
+  const result = await new PurchaseTracker({ ...config, course: PRANAYAMA_COURSE }, mock.fetcher)
+    .reconcile(false, new Date("2027-03-02T12:00:00Z"));
+  assert.equal(result.tagged, 2);
+  assert.deepEqual(mock.tagged, new Set([PRANAYAMA_COURSE.registeredTag]));
+  const salesRequest = mock.calls.find(call => call.url.pathname.endsWith("/sale/sales"));
+  assert.equal(salesRequest?.url.searchParams.get("EndSaleDateTime"), "2027-02-28T23:59:59");
+});
+
+test("Pranayama reconciliation requires cron authentication and its own feature flag", async () => {
+  await withRouteEnvironment(async () => {
+    const url = "https://example.test/api/cron/pranayama-purchases";
+    assert.equal((await reconcilePranayama(new Request(url))).status, 401);
+    assert.equal((await reconcilePranayama(new Request(url, { headers: { authorization: "Bearer cron-secret" } }))).status, 204);
+    assert.equal(getTrackingConfig(process.env, PRANAYAMA_COURSE).firstPurchaseDay, "2026-08-27");
   });
 });
