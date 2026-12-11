@@ -1,0 +1,158 @@
+.dialog {
+  --ink: #20362d;
+  --green: #405d3b;
+  --sage: #e9efdf;
+  width: min(44rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2.75rem 2rem 2.75rem 2.5rem;
+  overflow: auto;
+  border: 1px solid #d4dfce;
+  border-radius: 1.5rem;
+  background: var(--sage);
+  color: var(--ink);
+}
+
+.dialog > button {
+  z-index: 1;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #d4dfce;
+  border-radius: 50%;
+  background: #fffefa;
+  color: var(--ink);
+  opacity: 1;
+}
+
+.dialog > button:hover {
+  background: #d3e0c5;
+}
+
+.title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-weight: 400;
+  line-height: .99;
+  letter-spacing: -.048em;
+}
+
+.title em {
+  display: block;
+  color: var(--green);
+}
+
+.description {
+  max-width: 29ch;
+  margin-top: 1rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.purchase {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: 1.4rem;
+  padding: .7rem 1.15rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-size: .94rem;
+  font-weight: 600;
+}
+
+.purchase:hover {
+  background: #142820;
+}
+
+.dialog > button:focus-visible,
+.purchase:focus-visible {
+  outline: 3px solid #a35e20;
+  outline-offset: 3px;
+}
+
+.art {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: min(100%, 15.5rem);
+  padding: .25rem 1rem .5rem 1.5rem;
+}
+
+.art::before {
+  position: absolute;
+  z-index: -1;
+  inset: 10% 0 1%;
+  border-radius: 50%;
+  background: #d3e0c5;
+  content: "";
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  transform: rotate(5deg);
+  border: 5px solid #fffefa;
+  border-radius: 1.1rem;
+  box-shadow: 0 18px 32px -18px #1b2b2490;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 50% 46%;
+}
+
+.giftIcon {
+  position: absolute;
+  bottom: 1.6rem;
+  left: .15rem;
+  display: grid;
+  width: 3.15rem;
+  height: 3.15rem;
+  place-items: center;
+  border: 2px solid #fffefa;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fffefa;
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    padding: 3.2rem 1.35rem 1.4rem;
+    text-align: center;
+  }
+
+  .description {
+    margin-inline: auto;
+  }
+
+  .art {
+    width: 11rem;
+  }
+
+  .photo {
+    aspect-ratio: 1.25;
+  }
+
+  .giftIcon {
+    bottom: .65rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .giftIcon svg {
+    width: 19px;
+    height: 19px;
+  }
+}

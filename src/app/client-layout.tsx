@@ -4,14 +4,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { Navigation } from "@/components/navigation";
 import { MembershipSaleAnnouncement } from "@/components/membership-sale-announcement";
+import { GiftCardPopup } from "@/components/gift-card-popup";
 import { Footer } from "@/components/footer";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { MembershipSaleBanner } from "@/components/membership-sale-banner";
-import { MembershipSaleClockProvider } from "@/lib/use-membership-sale-status";
+import { MembershipSaleClockProvider, useMembershipSaleStatus } from "@/lib/use-membership-sale-status";
+import { isMembershipSalePromotionVisible } from "@/lib/membership-sale-window";
 import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 
 const queryClient = new QueryClient();
+
+function SitePromotion() {
+  const saleStatus = useMembershipSaleStatus();
+  return isMembershipSalePromotionVisible(saleStatus) ? <MembershipSaleAnnouncement /> : <GiftCardPopup />;
+}
 
 export function RootLayoutClient({
   children,
@@ -43,7 +50,7 @@ export function RootLayoutClient({
           <MembershipSaleBanner />
           <Navigation />
         </div>
-        {!isYttApplication && <MembershipSaleAnnouncement />}
+        {!isYttApplication && <SitePromotion />}
         <main className="flex-grow">{children}</main>
         {!isYttApplication && <NewsletterSignup
           variant="section"

@@ -1,5 +1,7 @@
 import { type NavItem } from "@/types";
 
+export const GIFT_CARD_CHECKOUT_URL = "https://clients.mindbodyonline.com/classic/ws?studioid=11233&stype=42&giftCardID=364";
+
 export const siteConfig = {
     name: "Shanti Hot Yoga",
     description: "A hot yoga studio in your neighborhood.",
