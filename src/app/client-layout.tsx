@@ -27,7 +27,9 @@ export function RootLayoutClient({
   children: React.ReactNode;
   allowSalePreview?: boolean;
 }) {
-  const isYttApplication = usePathname()?.replace(/\/$/, "") === "/teacher-training/ytt-200-hour/apply";
+  const pathname = usePathname()?.replace(/\/$/, "");
+  const isYttApplication = pathname === "/teacher-training/ytt-200-hour/apply";
+  const isGiftCardsLanding = pathname === "/gift-cards";
 
   function leaveApplication(event: MouseEvent<HTMLDivElement>) {
     // CSP belongs to the document, not a Next.js client route. Leave this
@@ -50,9 +52,9 @@ export function RootLayoutClient({
           <MembershipSaleBanner />
           <Navigation />
         </div>
-        {!isYttApplication && <SitePromotion />}
+        {!isYttApplication && !isGiftCardsLanding && <SitePromotion />}
         <main className="flex-grow">{children}</main>
-        {!isYttApplication && <NewsletterSignup
+        {!isYttApplication && !isGiftCardsLanding && <NewsletterSignup
           variant="section"
           title="Stay Connected"
           subtitle="Get updates on classes, workshops, retreats, and special events delivered to your inbox."
