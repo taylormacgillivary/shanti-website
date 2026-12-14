@@ -8,11 +8,15 @@ import { cache } from "react";
 import { CopyCode } from "./copy-code";
 import styles from "./sale.module.css";
 
-// Render at request time so a pre-launch response cannot be cached past the release.
+// Evaluate the publication window on every request.
 export const dynamic = "force-dynamic";
 
 const publishAt = Date.parse("2026-12-26T00:01:00-04:00"); // Halifax time
-const hasSaleStarted = cache(() => Date.now() >= publishAt);
+const unpublishAt = Date.parse("2026-12-30T23:59:00-04:00"); // Halifax time
+const isSalePageLive = cache(() => {
+  const now = Date.now();
+  return now >= publishAt && now < unpublishAt;
+});
 
 const discount = 20;
 const promoCode = "BOXING20";
@@ -22,7 +26,7 @@ const title = "Boxing Day Sale | Shanti Hot Yoga";
 const description = `${discount}% off all 10-class passes, online only on ${dateLabel}.`;
 
 export function generateMetadata(): Metadata {
-  if (!hasSaleStarted()) return {};
+  if (!isSalePageLive()) return {};
 
   return {
     title,
@@ -46,7 +50,7 @@ const priceFormat = new Intl.NumberFormat("en-CA", {
 });
 
 export default function BoxingDaySalePage() {
-  if (!hasSaleStarted()) notFound();
+  if (!isSalePageLive()) notFound();
 
   return (
     <article className={styles.page}>
