@@ -49,7 +49,8 @@ export default function AppGuide() {
           </div>
           <div className={styles.feature}>
             <h3>Add booked classes to your calendar</h3>
-            <p>After booking, look for <strong>Add to Calendar</strong>. Tap it to save the class to your phone’s calendar and allow calendar access if prompted.</p>
+            <p>First, go to <strong>More → Settings</strong>. Under <strong>Permissions</strong>, tap <strong>Access to Calendar</strong> and allow the Shanti app to access your calendar.</p>
+            <p>After booking, tap <strong>Add to Calendar</strong> to save the class to your phone’s calendar.</p>
             <p>Set how early you’d like a reminder under <strong>More → Settings → Calendar reminder</strong>. That reminder is included when you add a class to your calendar.</p>
           </div>
         </div>
