@@ -1,4 +1,5 @@
 import { ShantiAppHero } from "./app-guide/app-hero";
+import { GiftCardHero } from "./gift-cards/gift-card-hero";
 import { HeroSectionVideo } from "@/components/hero-section-video";
 import { StudiosSection } from "@/components/studios-section";
 import { TeachersSection } from "@/components/teachers-section";
@@ -14,6 +15,7 @@ export default function Home() {
   return (
     <>
       <HeroSectionVideo />
+      <GiftCardHero onHomepage />
       <StudiosSection />
       <IntroPassSection />
       {isShantiAppPublished("homepage") && <ShantiAppHero onHomepage />}
