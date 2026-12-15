@@ -25,6 +25,11 @@ export const siteConfig = {
                     description: "Browse our membership options and class passes.",
                 },
                 {
+                    title: "Gift Cards",
+                    href: "/gift-cards",
+                    description: "Give a Shanti Hot Yoga gift card.",
+                },
+                {
                     title: "Suspend or Cancel Your Membership",
                     href: "/memberships/suspend-or-cancel",
                     description: "Manage your membership status.",
