@@ -131,7 +131,7 @@ export function ScholarshipSection() {
               financial barrier to joining our 200-Hour Yoga Teacher Training.
             </p>
             <p className="text-base font-semibold text-sage-green mb-8">
-              Application Deadline: February 1, 2027
+              Application Deadline: February 15, 2027
             </p>
             <Button
               onClick={() => setShowInfoModal(true)}
@@ -193,7 +193,7 @@ export function ScholarshipSection() {
                 </li>
                 <li className="flex items-start">
                   <span className="font-semibold min-w-[140px]">Application Deadline:</span>
-                  <span className="text-sage-green font-semibold">February 1, 2027</span>
+                  <span className="text-sage-green font-semibold">February 15, 2027</span>
                 </li>
                 <li className="flex items-start">
                   <span className="font-semibold min-w-[140px]">Purpose:</span>
