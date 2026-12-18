@@ -3,7 +3,7 @@ import { z } from "zod";
 export const yttTraining = {
   id: "ytt-200-spring-2027",
   name: "200-Hour Yoga Teacher Training",
-  dates: "April 2–9 · April 16–30 · April 30–May 2, 2027",
+  dates: "April 2–9 · April 16–23 · April 30–May 2, 2027",
   tag: "YTT 200 Spring 2027 - Applied",
 };
 
