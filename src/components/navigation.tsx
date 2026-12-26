@@ -45,6 +45,7 @@ const MEMBERSHIP_SALE_NAV_ITEM = {
 } satisfies NavItem;
 
 const BOXING_DAY_NAV_ITEM = { title: "Boxing Day Sale", href: BOXING_DAY_SALE_PATH } satisfies NavItem;
+const BOXING_DAY_NAV_HIGHLIGHT = "bg-[#d52d46]/10!";
 
 type TrainingsCoursesTab = "trainings" | "courses";
 
@@ -251,7 +252,7 @@ export function Navigation() {
                     <NavigationMenuItem key={item.title}>
                         <Link 
                           href={item.href} 
-                          className={`${navigationMenuTriggerStyle()} hover:!bg-white/10 transition-all duration-500`}
+                          className={`${navigationMenuTriggerStyle()} ${item.href === BOXING_DAY_SALE_PATH ? BOXING_DAY_NAV_HIGHLIGHT : "hover:!bg-white/10"} transition-all duration-500`}
                           style={{
                             backgroundColor: 'transparent',
                             color: isHomePage 
@@ -460,7 +461,7 @@ export function Navigation() {
                             key={item.href}
                             href={item.href}
                             onOpenChange={setIsMobileMenuOpen}
-                            className="text-lg font-medium border-b py-4 block"
+                            className={`block py-4 text-lg font-medium ${item.href === BOXING_DAY_SALE_PATH ? `rounded-md px-3 ${BOXING_DAY_NAV_HIGHLIGHT}` : "border-b"}`}
                         >
                             {item.title}
                         </MobileNavLink>
