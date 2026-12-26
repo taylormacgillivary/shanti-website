@@ -32,7 +32,8 @@ import {
 } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
 import { type NavItem } from "@/types";
-import { useMembershipSaleStatus } from "@/lib/use-membership-sale-status";
+import { useBoxingDaySaleLive, useMembershipSaleStatus } from "@/lib/use-membership-sale-status";
+import { BOXING_DAY_SALE_PATH } from "@/lib/boxing-day-sale";
 import {
   isMembershipSalePromotionVisible,
   MEMBERSHIP_SALE_PATH,
@@ -42,6 +43,8 @@ const MEMBERSHIP_SALE_NAV_ITEM = {
   title: "Fall Membership Sale",
   href: MEMBERSHIP_SALE_PATH,
 } satisfies NavItem;
+
+const BOXING_DAY_NAV_ITEM = { title: "Boxing Day Sale", href: BOXING_DAY_SALE_PATH } satisfies NavItem;
 
 type TrainingsCoursesTab = "trainings" | "courses";
 
@@ -59,9 +62,12 @@ export function Navigation() {
       : siteConfig.coursesNav;
 
   const saleStatus = useMembershipSaleStatus();
-  const mainNavItems: NavItem[] = isMembershipSalePromotionVisible(saleStatus)
-    ? [...siteConfig.mainNav, MEMBERSHIP_SALE_NAV_ITEM]
-    : siteConfig.mainNav;
+  const boxingDayLive = useBoxingDaySaleLive();
+  const mainNavItems: NavItem[] = [
+    ...siteConfig.mainNav,
+    ...(isMembershipSalePromotionVisible(saleStatus) ? [MEMBERSHIP_SALE_NAV_ITEM] : []),
+    ...(boxingDayLive ? [BOXING_DAY_NAV_ITEM] : []),
+  ];
 
   React.useEffect(() => {
     const handleScroll = () => {

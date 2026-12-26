@@ -2,9 +2,11 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getMembershipSaleStatus, membershipSale } from "./membership-sale";
+import { BOXING_DAY_SALE_END, BOXING_DAY_SALE_START, isBoxingDaySaleLive } from "./boxing-day-sale";
 
 type SaleStatus = ReturnType<typeof getMembershipSaleStatus>;
 const SaleStatusContext = createContext<SaleStatus>("upcoming");
+const BoxingDaySaleContext = createContext(false);
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /** One clock for the navigation, banner, popup and checkout, including already-open tabs. */
@@ -14,20 +16,24 @@ export function MembershipSaleClockProvider({ children, allowPreview = false }: 
 }) {
   // Static/cached HTML never freezes the promotion in its build-time state.
   const [status, setStatus] = useState<SaleStatus>("upcoming");
+  const [boxingDayLive, setBoxingDayLive] = useState(false);
 
   useEffect(() => {
     let disposed = false;
     let boundaryTimer: ReturnType<typeof setTimeout> | undefined;
     let anchor = { time: Date.now(), tick: performance.now() };
     const controller = new AbortController();
-    const boundaries = [Date.parse(membershipSale.startsAt), Date.parse(membershipSale.endsAt)];
+    const membershipStart = Date.parse(membershipSale.startsAt);
+    const membershipEnd = Date.parse(membershipSale.endsAt);
+    const boundaries = [membershipStart, membershipEnd, BOXING_DAY_SALE_START, BOXING_DAY_SALE_END]
+      .sort((a, b) => a - b);
 
     // Visual/time-travel QA is explicitly disabled in production deployments.
     const query = new URLSearchParams(window.location.search);
     const previewPresets: Record<string, number> = {
-      upcoming: boundaries[0] - 60_000,
-      active: boundaries[0] + 60_000,
-      ended: boundaries[1],
+      upcoming: membershipStart - 60_000,
+      active: membershipStart + 60_000,
+      ended: membershipEnd,
     };
     const previewAt = allowPreview
       ? previewPresets[query.get("sale-preview") ?? ""]
@@ -40,6 +46,7 @@ export function MembershipSaleClockProvider({ children, allowPreview = false }: 
       if (disposed) return;
       const now = anchor.time + performance.now() - anchor.tick;
       setStatus(getMembershipSaleStatus(new Date(now)));
+      setBoxingDayLive(isBoxingDaySaleLive(now));
       clearTimeout(boundaryTimer);
       const next = boundaries.find((boundary) => boundary > now);
       if (next !== undefined) {
@@ -90,9 +97,17 @@ export function MembershipSaleClockProvider({ children, allowPreview = false }: 
     };
   }, [allowPreview]);
 
-  return <SaleStatusContext.Provider value={status}>{children}</SaleStatusContext.Provider>;
+  return (
+    <SaleStatusContext.Provider value={status}>
+      <BoxingDaySaleContext.Provider value={boxingDayLive}>{children}</BoxingDaySaleContext.Provider>
+    </SaleStatusContext.Provider>
+  );
 }
 
 export function useMembershipSaleStatus() {
   return useContext(SaleStatusContext);
+}
+
+export function useBoxingDaySaleLive() {
+  return useContext(BoxingDaySaleContext);
 }

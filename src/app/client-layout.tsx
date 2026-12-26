@@ -4,20 +4,30 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { Navigation } from "@/components/navigation";
 import { MembershipSaleAnnouncement } from "@/components/membership-sale-announcement";
-import { GiftCardPopup } from "@/components/gift-card-popup";
+import { SitePromotionPopup } from "@/components/site-promotion-popup";
+import { BoxingDaySaleBanner } from "@/components/boxing-day-sale-banner";
+import { BOXING_DAY_SALE_PATH } from "@/lib/boxing-day-sale";
 import { Footer } from "@/components/footer";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { MembershipSaleBanner } from "@/components/membership-sale-banner";
-import { MembershipSaleClockProvider, useMembershipSaleStatus } from "@/lib/use-membership-sale-status";
+import { MembershipSaleClockProvider, useBoxingDaySaleLive, useMembershipSaleStatus } from "@/lib/use-membership-sale-status";
 import { isMembershipSalePromotionVisible } from "@/lib/membership-sale-window";
 import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 
 const queryClient = new QueryClient();
 
-function SitePromotion() {
+function SitePromotion({ pathname }: { pathname: string }) {
   const saleStatus = useMembershipSaleStatus();
-  return isMembershipSalePromotionVisible(saleStatus) ? <MembershipSaleAnnouncement /> : <GiftCardPopup />;
+  const boxingDayLive = useBoxingDaySaleLive();
+
+  if (boxingDayLive) {
+    return pathname === BOXING_DAY_SALE_PATH ? null : <SitePromotionPopup key="boxingDay" promotion="boxingDay" />;
+  }
+
+  return isMembershipSalePromotionVisible(saleStatus)
+    ? <MembershipSaleAnnouncement />
+    : <SitePromotionPopup key="giftCard" promotion="giftCard" />;
 }
 
 export function RootLayoutClient({
@@ -27,7 +37,7 @@ export function RootLayoutClient({
   children: React.ReactNode;
   allowSalePreview?: boolean;
 }) {
-  const pathname = usePathname()?.replace(/\/$/, "");
+  const pathname = usePathname()?.replace(/\/$/, "") ?? "";
   const isYttApplication = pathname === "/teacher-training/ytt-200-hour/apply";
   const isGiftCardsLanding = pathname === "/gift-cards";
 
@@ -49,10 +59,11 @@ export function RootLayoutClient({
       <MembershipSaleClockProvider allowPreview={allowSalePreview}>
         <div className="contents" onClickCapture={leaveApplication}>
         <div className="sticky top-0 z-[100] w-full">
+          <BoxingDaySaleBanner />
           <MembershipSaleBanner />
           <Navigation />
         </div>
-        {!isYttApplication && !isGiftCardsLanding && <SitePromotion />}
+        {!isYttApplication && !isGiftCardsLanding && <SitePromotion pathname={pathname} />}
         <main className="flex-grow">{children}</main>
         {!isYttApplication && !isGiftCardsLanding && <NewsletterSignup
           variant="section"

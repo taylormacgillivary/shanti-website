@@ -111,7 +111,7 @@
   object-position: 50% 46%;
 }
 
-.giftIcon {
+.promotionIcon {
   position: absolute;
   bottom: 1.6rem;
   left: .15rem;
@@ -145,13 +145,13 @@
     aspect-ratio: 1.25;
   }
 
-  .giftIcon {
+  .promotionIcon {
     bottom: .65rem;
     width: 2.5rem;
     height: 2.5rem;
   }
 
-  .giftIcon svg {
+  .promotionIcon svg {
     width: 19px;
     height: 19px;
   }

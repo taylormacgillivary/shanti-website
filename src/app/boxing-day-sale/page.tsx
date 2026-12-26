@@ -5,23 +5,19 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { ArrowDown, CalendarDays, Clock3, MapPin, Sparkles } from "lucide-react";
 import { cache } from "react";
+import { BOXING_DAY_SALE_DISCOUNT, BOXING_DAY_SALE_IMAGE, isBoxingDaySaleLive } from "@/lib/boxing-day-sale";
 import { CopyCode } from "./copy-code";
 import styles from "./sale.module.css";
 
 // Evaluate the publication window on every request.
 export const dynamic = "force-dynamic";
 
-const publishAt = Date.parse("2026-12-26T00:01:00-04:00"); // Halifax time
-const unpublishAt = Date.parse("2026-12-30T23:59:00-04:00"); // Halifax time
-const isSalePageLive = cache(() => {
-  const now = Date.now();
-  return now >= publishAt && now < unpublishAt;
-});
+const isSalePageLive = cache(() => isBoxingDaySaleLive());
 
-const discount = 20;
+const discount = BOXING_DAY_SALE_DISCOUNT;
 const promoCode = "BOXING20";
 const dateLabel = "December 26–28, 2026";
-const image = "/images-in-use/boxing-day-sale-2025.jpg";
+const image = BOXING_DAY_SALE_IMAGE;
 const title = "Boxing Day Sale | Shanti Hot Yoga";
 const description = `${discount}% off all 10-class passes, online only on ${dateLabel}.`;
 
