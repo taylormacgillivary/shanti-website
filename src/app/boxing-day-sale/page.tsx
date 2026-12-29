@@ -16,10 +16,10 @@ const isSalePageLive = cache(() => isBoxingDaySaleLive());
 
 const discount = BOXING_DAY_SALE_DISCOUNT;
 const promoCode = "BOXING20";
-const dateLabel = "December 26–28, 2026";
+const dateLabel = "Sale extended through December 29";
 const image = BOXING_DAY_SALE_IMAGE;
 const title = "Boxing Day Sale | Shanti Hot Yoga";
-const description = `${discount}% off all 10-class passes, online only on ${dateLabel}.`;
+const description = `${dateLabel}. Save ${discount}% on all 10-class passes online.`;
 
 export function generateMetadata(): Metadata {
   if (!isSalePageLive()) return {};
