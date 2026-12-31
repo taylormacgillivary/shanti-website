@@ -170,13 +170,6 @@ const teachers = [
     bio: "Hayley is a Vinyasa and Yin Yoga teacher and Registered Massage Therapist whose practice is rooted in nature, mindfulness, and intentional movement.\nShe began her yoga journey 15 years ago while living in the mountains, where the landscape sparked a deep appreciation for stillness, breath, and embodied presence.\nIn the fall of 2016, Hayley completed her 200-hour Yoga Teacher Training in California, immersing herself in philosophy, anatomy, and the art of sequencing.\nHer classes blend fluid Vinyasa flow with the grounding, introspective qualities of Yin, inviting students to cultivate strength, ease, and awareness from the inside out.\nAs a Registered Massage Therapist at East Coast Wellness, she draws on her therapeutic background to create practices that support mobility, release tension, and nourish the nervous system.\nHayley's teaching style is warm, intuitive, and welcoming—offering a space where every student feels supported in their own unique journey."
   },
   {
-    name: "Janiessa Jarvis",
-    title: "Teacher",
-    image: "/images-in-use/janessa.jpg",
-    objectPosition: "object-[50%_20%]",
-    bio: "Hi my name is Janiessa,\nI found Pilates and yoga during a season of recovery after severe injuries and multiple surgeries. I was looking for a way to move my body again, rebuild trust in what it could do, and regain confidence in myself through movement. As a mom of three, I was also searching for something that allowed for personal time, community and a way to fill my cup.\nThat journey eventually led me to teaching. I am a classically and comprehensively trained Pilates and Reformer instructor. I love helping others discover just how strong and capable their bodies are. In every class, I focus on the three C's of Pilates: centering, concentration, and control, while creating a supportive and welcoming space for all levels.\nI also hold my 200-hour Yoga Teacher certification and come from a diverse sports background. Over the years, I've trained and competed in martial arts, bikini bodybuilding, boxing, rugby, baseball, and more. These experiences taught me the value of discipline, resilience, and moving with purpose—lessons I bring into every class I teach.\nMy classes are set to music and designed to help you move safely, build strength, improve stability, and feel good in your body. Whether you're brand new to Pilates or have been practicing for years, my goal is to help you leave class feeling stronger, more confident, and empowered in your movement.\nI can't wait to move with you!"
-  },
-  {
     name: "Shannon Farrell",
     title: "Teacher",
     image: "/images-in-use/shannon-farrell.jpeg",
