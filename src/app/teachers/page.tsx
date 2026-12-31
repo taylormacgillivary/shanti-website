@@ -41,13 +41,6 @@ const teachers = [
     bio: "Renée is a 200RYT who centres her practice in the transformative nature of yoga. Her class offers spaciousness as well as challenge in an opportunity to self-discover, self-express and grow. Expect a soothing voice to ground you in a practice created with intent of self awareness.\nRenée is passionate about bringing human centred practice to all areas of society. With this in mind, she brings an informed view to her teaching and realizes the power of yoga on the mental and physical aspects of the body."
   },
   {
-    name: "Andrea Gracia",
-    title: "Teacher",
-    image: "/images-in-use/teachers-used/andrea-gracia.jpg",
-    bio: "My name is Andrea Gracia and I have been practicing Yoga for a little bit more than 10 years. I started this journey when I was living in México, my home land.\nThroughout the years I have witnessed how yoga has transformed my life in many different ways.\nI had the fortune to travel to the Motherland of Yoga a couple of years ago and train with my teacher in the banks of the Himalayas and later on I was lucky to travel again to South India to study with Saraswati Jois the traditional Ashtanga Vinyasa style in Mysore. My experience in India and what I have learned from my teachers in México and Canada and my personal practice throughout these years is something I wish to share with more people.",
-    objectPosition: "object-bottom"
-  },
-  {
     name: "Kristie Willems",
     title: "Teacher",
     image: "/images-in-use/teachers-used/kristie-willems.jpg",
@@ -162,12 +155,6 @@ const teachers = [
     title: "Teacher",
     image: "/images-in-use/teachers-used/Katherine King.jpg",
     bio: "Katherine King is a dedicated yoga teacher who brings passion and expertise to every class."
-  },
-  {
-    name: "Jasmine Chauhan",
-    title: "Teacher",
-    image: "/images-in-use/teachers-used/Jasmine Chauhan.jpeg",
-    bio: "Jasmine completed her 200-hour YTT with Shanti in June 2024 with continued training in hands-on assists and yoga as social justice work, both on and off the mat. What drives Jasmine to teach yoga is to contribute to community spaces where yoga is more accessible and inclusive for all. Her classes promote self-awareness and curiosity while offering both personal and collective experiences for movement. Students can expect a warm voice to guide them through a practice with elements of challenge, sweat, pause, and reflection."
   },
   {
     name: "Natasha Pollock",

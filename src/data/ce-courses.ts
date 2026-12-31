@@ -77,7 +77,6 @@ export const ceCourses: CeCourse[] = [
           "Andrea has been practicing yoga for over 10 years, beginning her journey in her homeland of México. She has witnessed firsthand how yoga transforms life in profound ways. Her studies have taken her to the banks of the Himalayas and to South India, where she trained in traditional Ashtanga Vinyasa with Saraswati Jois in Mysore.",
           "Andrea brings her rich experience from studying with teachers in México, Canada, and India to share the authentic sounds and sacred language of yoga with her students.",
         ],
-        teachersLink: "/teachers#andrea-gracia",
       },
     ],
   },
